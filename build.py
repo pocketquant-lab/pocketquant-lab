@@ -308,13 +308,31 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 }
 .home-main { min-width: 0; }
 .home-main .post-grid { margin-bottom: 0; }
-.home-sidebar { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-@media (min-height: 1020px) { .home-sidebar { position: sticky; top: 76px; } }
-.home-sidebar .cal-section { margin: 0; padding: 16px 14px; }
-.home-sidebar .cal-section:first-child { margin-top: 14px; }
-.cal-badge {
-  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+.home-sidebar { position: sticky; top: 76px; min-width: 0; }
+.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; }
+.cal-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 4px; border-radius: 10px; background: var(--bg-soft);
+  border: 1px solid var(--border); margin-bottom: 12px;
+}
+.cal-tab-btn {
+  padding: 7px 8px; border-radius: 7px; border: none; background: transparent;
+  color: var(--text-2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.cal-tab-btn.active {
+  background: #fff; color: var(--text);
+  box-shadow: 0 1px 4px rgba(15,23,42,0.08);
+}
+.cal-sim-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 10px; border-radius: 7px; margin-bottom: 10px;
+  background: #f8fafc; border: 1px dashed #cbd5e1;
+  font-size: 11px; color: var(--text-2);
+}
+.cal-sim-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: #e2e8f0; color: #334155; white-space: nowrap;
 }
 .home-sidebar .cal-head { margin-bottom: 10px; gap: 6px; }
 .home-sidebar .cal-head h2 { font-size: 15.5px; }
@@ -755,34 +773,55 @@ def build():
 
     cal_html = f"""
     <section class="cal-section" id="pnl-calendar">
-      <div class="cal-head">
-        <h2>종가배팅 수익률 달력</h2>
-        <div class="cal-nav">
-          <button onclick="shiftCalMonth(-1)">&lt;</button>
-          <span class="cal-month-lbl" id="cal-month-lbl">-</span>
-          <button onclick="shiftCalMonth(1)">&gt;</button>
-        </div>
+      <div class="cal-tabs" role="tablist">
+        <button class="cal-tab-btn active" id="tab-btn-swing" onclick="switchCalTab('swing')" type="button">종가배팅 수익률</button>
+        <button class="cal-tab-btn" id="tab-btn-daybot" onclick="switchCalTab('daybot')" type="button">단타 시그널 실험</button>
       </div>
-      <div class="cal-kpis" id="cal-kpis"></div>
-      <div class="cal-grid" id="cal-grid"></div>
-      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
-    </section>
-    <section class="cal-section" id="daybot-calendar">
-      <div class="cal-head">
-        <h2>단타봇 수익률 달력</h2>
-        <div class="cal-nav">
-          <button onclick="shiftDaybotCalMonth(-1)">&lt;</button>
-          <span class="cal-month-lbl" id="daybot-cal-month-lbl">-</span>
-          <button onclick="shiftDaybotCalMonth(1)">&gt;</button>
+
+      <div id="cal-panel-swing">
+        <div class="cal-head">
+          <h2>종가배팅 수익률 달력</h2>
+          <div class="cal-nav">
+            <button onclick="shiftCalMonth(-1)" type="button">&lt;</button>
+            <span class="cal-month-lbl" id="cal-month-lbl">-</span>
+            <button onclick="shiftCalMonth(1)" type="button">&gt;</button>
+          </div>
         </div>
+        <div class="cal-kpis" id="cal-kpis"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
       </div>
-      <div class="cal-kpis" id="daybot-cal-kpis"></div>
-      <div class="cal-grid" id="daybot-cal-grid"></div>
-      <div class="cal-note">※ 단타봇 당일 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 매일 장 마감 15:30 자동 갱신)</div>
+
+      <div id="cal-panel-daybot" style="display:none;">
+        <div class="cal-sim-banner">
+          <span>실매매 미진입 · 알고리즘 필터 검증용 로그</span>
+          <span class="cal-sim-pill">가상 추적</span>
+        </div>
+        <div class="cal-head">
+          <h2>단타 시그널 실험</h2>
+          <div class="cal-nav">
+            <button onclick="shiftDaybotCalMonth(-1)" type="button">&lt;</button>
+            <span class="cal-month-lbl" id="daybot-cal-month-lbl">-</span>
+            <button onclick="shiftDaybotCalMonth(1)" type="button">&gt;</button>
+          </div>
+        </div>
+        <div class="cal-kpis" id="daybot-cal-kpis"></div>
+        <div class="cal-grid" id="daybot-cal-grid"></div>
+        <div class="cal-note">※ 실제 매수 없이 장중 신호 포착·지수 필터(관망) 작동 여부만 가상 추적합니다. (매일 장 마감 15:30 자동 갱신)</div>
+      </div>
     </section>
     <script>
     const CAL_DATA = {cal_json};
     const DAYBOT_CAL_DATA = {day_cal_json};
+
+    function switchCalTab(tab) {{
+      const isSwing = (tab === 'swing');
+      document.getElementById('cal-panel-swing').style.display = isSwing ? 'block' : 'none';
+      document.getElementById('cal-panel-daybot').style.display = isSwing ? 'none' : 'block';
+      document.getElementById('tab-btn-swing').classList.toggle('active', isSwing);
+      document.getElementById('tab-btn-daybot').classList.toggle('active', !isSwing);
+    }}
+
     const _calKeys = Object.keys(CAL_DATA).sort();
     const _initDate = _calKeys.length ? _calKeys[_calKeys.length - 1] : new Date().toISOString().slice(0, 10);
     let calYear = Number(_initDate.slice(0, 4));
@@ -858,27 +897,28 @@ def build():
     function renderDaybotCalendar() {{
       document.getElementById('daybot-cal-month-lbl').textContent = `${{dayCalYear}}년 ${{dayCalMonth}}월`;
       const prefix = `${{dayCalYear}}-${{String(dayCalMonth).padStart(2, '0')}}-`;
-      let recDays = 0, tradedDays = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0, bes = 0;
+      let recDays = 0, tradedDays = 0, sumPct = 0, totalSignals = 0, wins = 0, losses = 0, bes = 0, sitOuts = 0;
       Object.entries(DAYBOT_CAL_DATA).forEach(([dt, v]) => {{
         if (!dt.startsWith(prefix)) return;
         recDays += 1;
         const tot = Number(v.total || 0);
+        totalSignals += tot;
         if (tot > 0) {{
           tradedDays += 1;
           sumPct += Number(v.avg_net_pct || 0);
+        }} else {{
+          sitOuts += 1;
         }}
-        sumPnl += Number(v.total_pnl || 0);
         wins += Number(v.win_cnt || 0);
         losses += Number(v.loss_cnt || 0);
         bes += Number(v.be_cnt || 0);
       }});
       const avgPct = tradedDays ? (sumPct / tradedDays) : 0;
       const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
-      const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
       document.getElementById('daybot-cal-kpis').innerHTML = `
-        <div class="cal-kpi"><div class="k">월간 결산 / 전적</div><div class="v">${{recDays}}일 · ${{wins}}승${{losses}}패</div></div>
-        <div class="cal-kpi"><div class="k">매매일 평균 수익률</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
-        <div class="cal-kpi"><div class="k">월간 합산 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+        <div class="cal-kpi"><div class="k">관찰 / 포착</div><div class="v">${{recDays}}일 · ${{totalSignals}}건</div></div>
+        <div class="cal-kpi"><div class="k">가상 전적 / 관망</div><div class="v">${{wins}}승${{losses}}패 · ${{sitOuts}}관망</div></div>
+        <div class="cal-kpi"><div class="k">가상 평균 등락</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
       `;
 
       const dows = ['일','월','화','수','목','금','토'];
@@ -894,17 +934,16 @@ def build():
         }} else if (Number(rec.total || 0) === 0) {{
           html += `<div class="cal-cell flat">
             <div class="cal-day">${{day}}</div>
-            <div class="cal-pct">0.00%</div>
-            <div class="cal-sub">관망</div>
+            <div class="cal-pct">관망</div>
+            <div class="cal-sub">필터차단</div>
           </div>`;
         }} else {{
           const pct = Number(rec.avg_net_pct || 0);
           const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
           const pctStr = `${{pct > 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
-          const pnlK = `${{rec.total_pnl > 0 ? '+' : ''}}${{Math.round(rec.total_pnl / 1000).toLocaleString('ko-KR')}}k`;
           const subStr = (rec.win_cnt === 0 && rec.loss_cnt === 0 && rec.be_cnt > 0)
             ? `${{rec.be_cnt}}본절`
-            : `${{pnlK}} · ${{rec.win_cnt}}승${{rec.loss_cnt}}패`;
+            : `${{rec.total}}건 · ${{rec.win_cnt}}승${{rec.loss_cnt}}패`;
           html += `<div class="cal-cell ${{cls}}">
             <div class="cal-day">${{day}}</div>
             <div class="cal-pct">${{pctStr}}</div>
