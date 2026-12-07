@@ -28,9 +28,10 @@
       <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
       <nav class="top-nav">
         <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
         <a href="/about/">소개</a>
-        <a href="/disclaimer/">면책고지</a>
-        <a href="/contact/">문의</a>
       </nav>
     </div>
   </header>
@@ -40,6 +41,9 @@
       <h1>PocketQuant (포켓퀀트)</h1>
       <p>AI로 용돈벌기 · 직장인 자동화 데이터 실험실 — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
     </section>
+    <div class="search-wrap">
+      <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
+    </div>
     <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (6)</button><button class="cat-btn" onclick="filterCat('backtest',this)">투자 규칙 백테스트 (2)</button><button class="cat-btn" onclick="filterCat('review',this)">AI 봇 실전 복기 (1)</button><button class="cat-btn" onclick="filterCat('automation',this)">AI 자동화 노트 (3)</button></div>
     <section class="post-grid" id="post-grid">
       
@@ -174,11 +178,19 @@
     </script>
     
     <script>
+    let _activeCat = 'all';
     function filterCat(cat, btn) {
+      _activeCat = cat;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('post-search')?.value || '').trim().toLowerCase();
       document.querySelectorAll('.post-card').forEach(el => {
-        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? 'block' : 'none';
+        const catOk = (_activeCat === 'all' || el.dataset.cat === _activeCat);
+        const txtOk = (!q || el.textContent.toLowerCase().includes(q));
+        el.style.display = (catOk && txtOk) ? 'block' : 'none';
       });
     }
     </script>

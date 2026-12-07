@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/style.css" />
   
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)", "description": "국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/closing-bet-exit-backtest/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://pocketquantlab.com/"}, {"@type": "ListItem", "position": 2, "name": "투자 규칙 백테스트", "item": "https://pocketquantlab.com/category/backtest/"}, {"@type": "ListItem", "position": 3, "name": "[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)", "item": "https://pocketquantlab.com/posts/closing-bet-exit-backtest/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "종가베팅에서 +6%까지 안 가는 날이 훨씬 많지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "맞아요. 대부분은 +6%까지 못 가요. 그래도 이미 +1.7%에서 절반을 수익 실현해 둔 상태라, 남은 절반이 본절(+0.3%)이나 11시 타임아웃에 걸려도 손실로 끝나지 않고 +6% 슈팅이 나오는 날 전체 기대수익을 크게 끌어올려 줍니다."}}, {"@type": "Question", "name": "2분할(+1.7%/+6%)이랑 3분할(50/25/25) 중에 뭐가 더 편한가요?", "acceptedAnswer": {"@type": "Answer", "text": "숫자로만 보면 2분할(+1.7%/+6% + 11시 잔량컷)이 제일 높았지만, +3%대에서 꺾이는 걸 보는 게 스트레스라면 3분할로 절반 이상 미리 챙기는 것도 충분히 좋은 선택입니다."}}, {"@type": "Question", "name": "11시 타임아웃은 1차 익절이 안 된 종목에도 적용하나요?", "acceptedAnswer": {"@type": "Answer", "text": "1차(+1.7%)가 이미 체결되고 남은 잔량만 11시에 정리하는 방식이 가장 균형이 좋았습니다. 초반에 눌렸다가 오후에 반등하는 종목을 11시에 약손실로 잘라내는 실수를 피할 수 있기 때문입니다."}}]}</script>
 
 </head>
@@ -29,17 +30,19 @@
       <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
       <nav class="top-nav">
         <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
         <a href="/about/">소개</a>
-        <a href="/disclaimer/">면책고지</a>
-        <a href="/contact/">문의</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
     
         <article class="post">
+          <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><a href="/category/backtest/">투자 규칙 백테스트</a></nav>
           <div class="post-meta">
-            <span class="cat-pill">투자 규칙 백테스트</span>
+            <a class="cat-pill" href="/category/backtest/">투자 규칙 백테스트</a>
             <span>2026-12-07</span>
             <span>·</span>
             <span>작성: PocketQuant</span>
@@ -74,7 +77,9 @@
 <div class="faq-item"><div class="faq-q">Q. 11시 타임아웃은 1차 익절이 안 된 종목에도 적용하나요?</div><div class="faq-a">1차(+1.7%)가 이미 체결되고 남은 잔량만 11시에 정리하는 방식이 가장 균형이 좋았습니다. 초반에 눌렸다가 오후에 반등하는 종목을 11시에 약손실로 잘라내는 실수를 피할 수 있기 때문입니다.</div></div>
 <blockquote><strong>다음 글 이어서 읽기</strong><br />익절선은 +1.7% / +6.0%로 가닥이 잡혔는데, 막상 돌려보니 손절선을 -1.5%로 좁게 잡았을 때 반등할 종목에 자꾸 털리더라고요.<br /><a href="/posts/stop-loss-15-vs-30-backtest/">종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 바로 읽기</a></blockquote>
           <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="author-box"><div class="author-avatar">PQ</div><div class="author-info"><strong>PocketQuant (포켓퀀트)</strong><p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. <a href="/about/">연구소 소개 보기 &rarr;</a></p></div></div>
           <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid"><a class="related-card" href="/posts/stop-loss-15-vs-30-backtest/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">[2026.12.07] 종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)</div><div class="rc-date">2026-12-07 · 약 6분</div></a><a class="related-card" href="/posts/why-i-built-ai-trading-bot/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">[2026.12.08] AI 자동매매 봇 만들기 도전기: 코딩 0에서 50만 원 손실 딛고 Antigravity까지</div><div class="rc-date">2026-12-08 · 약 10분</div></a><a class="related-card" href="/posts/pickleplus-gemini-ott-phone-guide/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">[2026.12.08] AI 저렴하게 쓰는 법: 피클플러스로 제미나이 최대 77% 할인받고 OTT·휴대폰까지 싸게 이용하기</div><div class="rc-date">2026-12-08 · 약 9분</div></a></div></section>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
         </article>
         

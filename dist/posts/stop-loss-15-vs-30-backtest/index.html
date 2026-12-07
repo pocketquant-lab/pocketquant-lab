@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/style.css" />
   
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[2026.12.07] 종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)", "description": "국내 주식 종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률과 손절 횟수를 비교 검증했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/stop-loss-15-vs-30-backtest/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://pocketquantlab.com/"}, {"@type": "ListItem", "position": 2, "name": "투자 규칙 백테스트", "item": "https://pocketquantlab.com/category/backtest/"}, {"@type": "ListItem", "position": 3, "name": "[2026.12.07] 종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)", "item": "https://pocketquantlab.com/posts/stop-loss-15-vs-30-backtest/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "종가베팅 손절선은 왜 단타(-1.5%)보다 넓게 잡아야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "종가베팅은 전날 마감 이후 밤사이 해외 증시 변동과 익일 시초가 호가 공백을 그대로 겪기 때문입니다. 43건 1분봉 데이터상 정상 반등 종목도 장 초반 -2.0% ~ -2.5%까지 눌리는 경우가 흔해 -1.5% 손절은 휩소에 잦은 손실을 유발했습니다."}}, {"@type": "Question", "name": "09:03까지 기다렸다가 이미 -3% 아래로 떨어져 있으면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "-3%를 이탈한 종목의 회복 사례가 0건이었던 만큼, 09:03 시점에 이미 손절선 아래라면 미련 없이 시장가로 정리해 -5% 이상의 추가 급락을 막는 것이 유리했습니다."}}, {"@type": "Question", "name": "손절선 -3.0%가 심리적으로 부담스럽다면 최소 마지노선은 얼마인가요?", "acceptedAnswer": {"@type": "Answer", "text": "백테스트 데이터 기준으로 최소 -2.5%까지는 여유를 두어야 초반 흔들기 후 반등하는 종목들을 대부분 살릴 수 있었습니다."}}]}</script>
 
 </head>
@@ -29,17 +30,19 @@
       <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
       <nav class="top-nav">
         <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
         <a href="/about/">소개</a>
-        <a href="/disclaimer/">면책고지</a>
-        <a href="/contact/">문의</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
     
         <article class="post">
+          <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><a href="/category/backtest/">투자 규칙 백테스트</a></nav>
           <div class="post-meta">
-            <span class="cat-pill">투자 규칙 백테스트</span>
+            <a class="cat-pill" href="/category/backtest/">투자 규칙 백테스트</a>
             <span>2026-12-07</span>
             <span>·</span>
             <span>작성: PocketQuant</span>
@@ -75,7 +78,9 @@
 <div class="faq-item"><div class="faq-q">Q. 손절선 -3.0%가 심리적으로 부담스럽다면 최소 마지노선은 얼마인가요?</div><div class="faq-a">백테스트 데이터 기준으로 최소 -2.5%까지는 여유를 두어야 초반 흔들기 후 반등하는 종목들을 대부분 살릴 수 있었습니다.</div></div>
 <blockquote><strong>다음 글 이어서 읽기</strong><br />익절선(+1.7% / +6.0%)과 손절선(-3.0%, 09:03~) 숫자는 다 정했는데, 직장인이 출근길에 매번 폰을 붙잡고 손절을 누를 수는 없잖아요.<br /><a href="/posts/toss-conditional-order-guide/">토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 차이 바로 읽기</a></blockquote>
           <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="author-box"><div class="author-avatar">PQ</div><div class="author-info"><strong>PocketQuant (포켓퀀트)</strong><p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. <a href="/about/">연구소 소개 보기 &rarr;</a></p></div></div>
           <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid"><a class="related-card" href="/posts/closing-bet-exit-backtest/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</div><div class="rc-date">2026-12-07 · 약 6분</div></a><a class="related-card" href="/posts/why-i-built-ai-trading-bot/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">[2026.12.08] AI 자동매매 봇 만들기 도전기: 코딩 0에서 50만 원 손실 딛고 Antigravity까지</div><div class="rc-date">2026-12-08 · 약 10분</div></a><a class="related-card" href="/posts/pickleplus-gemini-ott-phone-guide/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">[2026.12.08] AI 저렴하게 쓰는 법: 피클플러스로 제미나이 최대 77% 할인받고 OTT·휴대폰까지 싸게 이용하기</div><div class="rc-date">2026-12-08 · 약 9분</div></a></div></section>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
         </article>
         

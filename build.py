@@ -344,6 +344,37 @@ th { background: var(--bg-soft); font-weight: 700; color: var(--text); }
   .cal-kpi .v { font-size: 13px; }
 }
 
+
+.search-wrap { margin: 14px 0 6px; }
+.search-input {
+  width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--text); font-size: 14px; outline: none;
+}
+.search-input:focus { border-color: var(--accent); background: #fff; }
+.breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.breadcrumb a { color: var(--text-2); }
+.author-box {
+  margin-top: 28px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-soft); display: flex; gap: 14px; align-items: flex-start;
+}
+.author-avatar {
+  width: 44px; height: 44px; border-radius: 10px; background: #0f172a; color: #60a5fa;
+  font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.author-info strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 3px; }
+.author-info p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.55; }
+.related-sec { margin-top: 32px; }
+.related-sec h3 { margin: 0 0 12px; font-size: 16.5px; color: var(--text); }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.related-card {
+  display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; color: inherit; transition: border-color .15s;
+}
+.related-card:hover { border-color: #93c5fd; text-decoration: none; }
+.related-card .rc-cat { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.related-card .rc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.related-card .rc-date { font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
+
 footer.site-footer {
   border-top: 1px solid var(--border); background: var(--bg-soft);
   padding: 28px 0; margin-top: 40px; font-size: 13px; color: var(--text-3);
@@ -464,9 +495,10 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
       <a class="brand" href="/">{html.escape(SITE['name'])} <span class="brand-badge">{html.escape(SITE['name_ko'])}</span></a>
       <nav class="top-nav">
         <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
         <a href="/about/">소개</a>
-        <a href="/disclaimer/">면책고지</a>
-        <a href="/contact/">문의</a>
       </nav>
     </div>
   </header>
@@ -546,10 +578,40 @@ def build():
             '과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. '
             '모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>'
         )
+        cat_url = f"/category/{p['category']}/"
+        breadcrumb_html = (
+            f'<nav class="breadcrumb" aria-label="breadcrumb">'
+            f'<a href="/">홈</a><span>&rsaquo;</span>'
+            f'<a href="{cat_url}">{html.escape(cat_info["label"])}</a>'
+            f'</nav>'
+        )
+        author_box = (
+            '<div class="author-box">'
+            '<div class="author-avatar">PQ</div>'
+            '<div class="author-info">'
+            '<strong>PocketQuant (포켓퀀트)</strong>'
+            '<p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. '
+            '<a href="/about/">연구소 소개 보기 &rarr;</a></p>'
+            '</div></div>'
+        )
+        # Related posts: same category first, then newest others (up to 3)
+        others = [x for x in posts if x["slug"] != p["slug"]]
+        others.sort(key=lambda x: (0 if x["category"] == p["category"] else 1, -int(x["date"].replace("-", "") if x["date"].replace("-", "").isdigit() else 0)))
+        rel_cards = "".join(
+            f'<a class="related-card" href="{r["url"]}">'
+            f'<div class="rc-cat">{html.escape(CATEGORIES.get(r["category"], CATEGORIES["backtest"])["label"])}</div>'
+            f'<div class="rc-title">{html.escape(r["title"])}</div>'
+            f'<div class="rc-date">{html.escape(r["date"])} · 약 {r["read_min"]}분</div>'
+            f'</a>'
+            for r in others[:3]
+        )
+        related_html = f'<section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid">{rel_cards}</div></section>' if rel_cards else ""
+
         article_html = f"""
         <article class="post">
+          {breadcrumb_html}
           <div class="post-meta">
-            <span class="cat-pill">{html.escape(cat_info['label'])}</span>
+            <a class="cat-pill" href="{cat_url}">{html.escape(cat_info['label'])}</a>
             <span>{html.escape(p['date'])}</span>
             <span>·</span>
             <span>작성: {html.escape(SITE['author'])}</span>
@@ -562,22 +624,35 @@ def build():
           <div class="ad-slot" data-slot="post-top"></div>
           {p['body_html']}
           <div class="ad-slot" data-slot="post-bottom"></div>
+          {author_box}
           {disclaimer}
+          {related_html}
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
         </article>
         """
         canon = f"{SITE['base_url']}{p['url']}"
-        ld = [{
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": p["title"],
-            "description": p["description"],
-            "datePublished": p["date"],
-            "dateModified": p["date"],
-            "author": {"@type": "Organization", "name": SITE["author"]},
-            "publisher": {"@type": "Organization", "name": SITE["name"]},
-            "mainEntityOfPage": canon,
-        }]
+        ld = [
+            {
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                "headline": p["title"],
+                "description": p["description"],
+                "datePublished": p["date"],
+                "dateModified": p["date"],
+                "author": {"@type": "Organization", "name": SITE["author"]},
+                "publisher": {"@type": "Organization", "name": SITE["name"]},
+                "mainEntityOfPage": canon,
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{SITE['base_url']}/"},
+                    {"@type": "ListItem", "position": 2, "name": cat_info["label"], "item": f"{SITE['base_url']}{cat_url}"},
+                    {"@type": "ListItem", "position": 3, "name": p["title"], "item": canon},
+                ],
+            },
+        ]
         if p["faqs"]:
             ld.append({
                 "@context": "https://schema.org",
@@ -704,17 +779,28 @@ def build():
       <h1>{html.escape(SITE['name'])} ({html.escape(SITE['name_ko'])})</h1>
       <p>{html.escape(SITE['tagline'])} — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
     </section>
+    <div class="search-wrap">
+      <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
+    </div>
     <div class="cat-bar">{cat_btns}</div>
     <section class="post-grid" id="post-grid">
       {''.join(cards_html)}
     </section>
     {cal_html}
     <script>
+    let _activeCat = 'all';
     function filterCat(cat, btn) {{
+      _activeCat = cat;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      applyFilters();
+    }}
+    function applyFilters() {{
+      const q = (document.getElementById('post-search')?.value || '').trim().toLowerCase();
       document.querySelectorAll('.post-card').forEach(el => {{
-        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? 'block' : 'none';
+        const catOk = (_activeCat === 'all' || el.dataset.cat === _activeCat);
+        const txtOk = (!q || el.textContent.toLowerCase().includes(q));
+        el.style.display = (catOk && txtOk) ? 'block' : 'none';
       }});
     }}
     </script>
@@ -794,7 +880,41 @@ def build():
             f"{stitle} | {SITE['name']}", sdesc, sbody, f"{SITE['base_url']}/{slug}/"
         ))
 
-    urls = [f"{SITE['base_url']}/"] + [f"{SITE['base_url']}/{k}/" for k in static_pages] + [f"{SITE['base_url']}{p['url']}" for p in posts]
+    # Dedicated category pages
+    cat_urls = []
+    for ck, cv in CATEGORIES.items():
+        cposts = [p for p in posts if p["category"] == ck]
+        ccards = "".join(
+            f'<a class="post-card" href="{p["url"]}">'
+            f'<div class="post-meta"><span class="cat-pill">{html.escape(cv["label"])}</span><span>{html.escape(p["date"])}</span><span>· 약 {p["read_min"]}분</span></div>'
+            f'<h2>{html.escape(p["title"])}</h2><p>{html.escape(p["description"])}</p></a>'
+            for p in cposts
+        ) or '<p style="color:var(--text-3);padding:24px 0;">아직 등록된 글이 없습니다. 곧 업데이트될 예정입니다.</p>'
+        cbody = f"""
+        <article class="post" style="padding-bottom:12px;">
+          <nav class="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><span>{html.escape(cv['label'])}</span></nav>
+          <h1 style="margin-bottom:6px;">{html.escape(cv['label'])}</h1>
+          <p style="color:var(--text-2);margin-bottom:22px;">총 {len(cposts)}편의 기록이 정리되어 있습니다.</p>
+        </article>
+        <section class="post-grid">{ccards}</section>
+        """
+        cu = f"{SITE['base_url']}/category/{ck}/"
+        cat_urls.append(cu)
+        write_file(f"category/{ck}/index.html", layout_html(
+            f"{cv['label']} | {SITE['name']}", f"{SITE['name']} {cv['label']} 아카이브", cbody, cu, og_image=home_og_url
+        ))
+
+    # Custom 404 page
+    body_404 = """
+    <article class="post" style="text-align:center; padding:60px 0;">
+      <h1>페이지를 찾을 수 없습니다 (404)</h1>
+      <p style="color:var(--text-2);">요청하신 주소가 변경되었거나 삭제되었을 수 있습니다.</p>
+      <p style="margin-top:24px;"><a href="/" style="font-weight:700;">← PocketQuant 홈으로 이동하기</a></p>
+    </article>
+    """
+    write_file("404.html", layout_html(f"페이지를 찾을 수 없습니다 | {SITE['name']}", SITE["description"], body_404, f"{SITE['base_url']}/404.html"))
+
+    urls = [f"{SITE['base_url']}/"] + cat_urls + [f"{SITE['base_url']}/{k}/" for k in static_pages] + [f"{SITE['base_url']}{p['url']}" for p in posts]
     sm_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
     write_file("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm_items}\n</urlset>\n')
     write_file("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}/sitemap.xml\n")
