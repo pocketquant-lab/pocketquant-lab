@@ -300,6 +300,42 @@ th { background: var(--bg-soft); font-weight: 700; color: var(--text); }
 }
 .ad-slot { margin: 24px 0; text-align: center; min-height: 0; }
 
+.home-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px; }
+.home-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px; align-items: start; margin-bottom: 48px;
+}
+.home-main { min-width: 0; }
+.home-main .post-grid { margin-bottom: 0; }
+.home-sidebar { position: sticky; top: 76px; min-width: 0; }
+.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; }
+.home-sidebar .cal-head { margin-bottom: 10px; gap: 6px; }
+.home-sidebar .cal-head h2 { font-size: 15.5px; }
+.home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; }
+.home-sidebar .cal-nav { gap: 5px; }
+.home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; }
+.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; }
+.home-sidebar .cal-kpi { padding: 8px 4px; }
+.home-sidebar .cal-kpi .k { font-size: 10px; }
+.home-sidebar .cal-kpi .v { font-size: 12.5px; }
+.home-sidebar .cal-grid { gap: 4px; }
+.home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; }
+.home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; }
+.home-sidebar .cal-day { font-size: 10.5px; }
+.home-sidebar .cal-pct { font-size: 10px; letter-spacing: -0.03em; white-space: nowrap; }
+.home-sidebar .cal-sub { font-size: 8.5px; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; }
+.home-sidebar .cal-note { font-size: 10.5px; line-height: 1.45; }
+
+@media (max-width: 980px) {
+  .home-layout { grid-template-columns: 1fr; gap: 22px; }
+  .home-sidebar { position: static; }
+  .home-sidebar .cal-section { margin-top: 0; padding: 18px 14px; }
+  .home-sidebar .cal-cell { min-height: 62px; padding: 5px 4px; }
+  .home-sidebar .cal-pct { font-size: 11.5px; }
+  .home-sidebar .cal-sub { font-size: 9.5px; }
+}
+
 .cal-section {
   margin: 12px 0 44px; padding: 22px; border: 1px solid var(--border);
   border-radius: var(--radius); background: #fff;
@@ -459,7 +495,7 @@ def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = "
     img.save(out_path, "PNG", optimize=True)
     return True
 
-def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None, og_image: str = "") -> str:
+def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None, og_image: str = "", wide: bool = False) -> str:
     ads_head = ""
     if SITE["adsense_client"]:
         ads_head = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={SITE["adsense_client"]}" crossorigin="anonymous"></script>'
@@ -489,7 +525,7 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
   {ads_head}
   {ld_scripts}
 </head>
-<body>
+<body{' class="is-wide"' if wide else ''}>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">{html.escape(SITE['name'])} <span class="brand-badge">{html.escape(SITE['name_ko'])}</span></a>
@@ -502,7 +538,7 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
       </nav>
     </div>
   </header>
-  <main class="wrap">
+  <main class="{'home-wrap' if wide else 'wrap'}">
     {body}
   </main>
   <footer class="site-footer">
@@ -779,14 +815,20 @@ def build():
       <h1>{html.escape(SITE['name'])} ({html.escape(SITE['name_ko'])})</h1>
       <p>{html.escape(SITE['tagline'])} — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
     </section>
-    <div class="search-wrap">
-      <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
+    <div class="home-layout">
+      <div class="home-main">
+        <div class="search-wrap">
+          <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
+        </div>
+        <div class="cat-bar">{cat_btns}</div>
+        <section class="post-grid" id="post-grid">
+          {''.join(cards_html)}
+        </section>
+      </div>
+      <aside class="home-sidebar">
+        {cal_html}
+      </aside>
     </div>
-    <div class="cat-bar">{cat_btns}</div>
-    <section class="post-grid" id="post-grid">
-      {''.join(cards_html)}
-    </section>
-    {cal_html}
     <script>
     let _activeCat = 'all';
     function filterCat(cat, btn) {{
@@ -817,7 +859,7 @@ def build():
     home_og_url = f"{SITE['base_url']}/{home_og_rel}" if home_og_ok else ""
     write_file("index.html", layout_html(
         f"{SITE['name']} ({SITE['name_ko']}) — {SITE['tagline']}",
-        SITE["description"], home_body, f"{SITE['base_url']}/", home_ld, og_image=home_og_url
+        SITE["description"], home_body, f"{SITE['base_url']}/", home_ld, og_image=home_og_url, wide=True
     ))
 
     static_pages = {

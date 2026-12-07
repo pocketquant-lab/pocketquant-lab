@@ -22,7 +22,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PocketQuant (포켓퀀트)", "url": "https://pocketquantlab.com", "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다."}</script>
 
 </head>
-<body>
+<body class="is-wide">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
@@ -35,18 +35,20 @@
       </nav>
     </div>
   </header>
-  <main class="wrap">
+  <main class="home-wrap">
     
     <section class="hero">
       <h1>PocketQuant (포켓퀀트)</h1>
       <p>AI로 용돈벌기 · 직장인 자동화 데이터 실험실 — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
     </section>
-    <div class="search-wrap">
-      <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
-    </div>
-    <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (6)</button><button class="cat-btn" onclick="filterCat('backtest',this)">투자 규칙 백테스트 (2)</button><button class="cat-btn" onclick="filterCat('review',this)">AI 봇 실전 복기 (1)</button><button class="cat-btn" onclick="filterCat('automation',this)">AI 자동화 노트 (3)</button></div>
-    <section class="post-grid" id="post-grid">
-      
+    <div class="home-layout">
+      <div class="home-main">
+        <div class="search-wrap">
+          <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
+        </div>
+        <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (6)</button><button class="cat-btn" onclick="filterCat('backtest',this)">투자 규칙 백테스트 (2)</button><button class="cat-btn" onclick="filterCat('review',this)">AI 봇 실전 복기 (1)</button><button class="cat-btn" onclick="filterCat('automation',this)">AI 자동화 노트 (3)</button></div>
+        <section class="post-grid" id="post-grid">
+          
         <a class="post-card" data-cat="automation" href="/posts/why-i-built-ai-trading-bot/">
           <div class="post-meta">
             <span class="cat-pill">AI 자동화 노트</span>
@@ -101,8 +103,10 @@
           <h2>[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</h2>
           <p>국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다.</p>
         </a>
-    </section>
-    
+        </section>
+      </div>
+      <aside class="home-sidebar">
+        
     <section class="cal-section" id="pnl-calendar">
       <div class="cal-head">
         <h2>월별 수익률 기록 달력</h2>
@@ -177,6 +181,8 @@
     renderCalendar();
     </script>
     
+      </aside>
+    </div>
     <script>
     let _activeCat = 'all';
     function filterCat(cat, btn) {
