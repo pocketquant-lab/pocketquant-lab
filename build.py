@@ -308,8 +308,14 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 }
 .home-main { min-width: 0; }
 .home-main .post-grid { margin-bottom: 0; }
-.home-sidebar { position: sticky; top: 76px; min-width: 0; }
-.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; }
+.home-sidebar { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (min-height: 1020px) { .home-sidebar { position: sticky; top: 76px; } }
+.home-sidebar .cal-section { margin: 0; padding: 16px 14px; }
+.home-sidebar .cal-section:first-child { margin-top: 14px; }
+.cal-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+}
 .home-sidebar .cal-head { margin-bottom: 10px; gap: 6px; }
 .home-sidebar .cal-head h2 { font-size: 15.5px; }
 .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; }
@@ -366,10 +372,13 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .cal-cell.empty { background: transparent; border-color: transparent; }
 .cal-cell.pos { background: #fef2f2; border-color: #fecaca; }
 .cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; }
+.cal-cell.flat { background: #f8fafc; border-color: #cbd5e1; }
 .cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
 .cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .cal-cell.pos .cal-pct { color: #dc2626; }
 .cal-cell.neg .cal-pct { color: #2563eb; }
+.cal-cell.flat .cal-pct { color: #475569; }
+.cal-kpi .v.flat { color: #475569; }
 .cal-sub { font-size: 10px; color: var(--text-3); line-height: 1.25; }
 .cal-note { margin-top: 10px; font-size: 11.5px; color: var(--text-3); }
 @media (max-width: 640px) {
@@ -734,10 +743,20 @@ def build():
             cal_data = {}
     cal_json = json.dumps(cal_data, ensure_ascii=False)
 
+    day_cal_path = os.path.join(ROOT, "daybot_calendar_data.json")
+    day_cal_data = {}
+    if os.path.exists(day_cal_path):
+        try:
+            with open(day_cal_path, encoding="utf-8") as df:
+                day_cal_data = json.load(df) or {}
+        except Exception:
+            day_cal_data = {}
+    day_cal_json = json.dumps(day_cal_data, ensure_ascii=False)
+
     cal_html = f"""
     <section class="cal-section" id="pnl-calendar">
       <div class="cal-head">
-        <h2>월별 수익률 기록 달력</h2>
+        <h2>종가배팅 수익률 달력</h2>
         <div class="cal-nav">
           <button onclick="shiftCalMonth(-1)">&lt;</button>
           <span class="cal-month-lbl" id="cal-month-lbl">-</span>
@@ -746,10 +765,20 @@ def build():
       </div>
       <div class="cal-kpis" id="cal-kpis"></div>
       <div class="cal-grid" id="cal-grid"></div>
-      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 투자 권유 아님)</div>
+      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 매일 18:15 자동 갱신)</div>
+    </section>
+    <section class="cal-section" id="daybot-calendar">
+      <div class="cal-head">
+        <h2>단타봇 수익률 달력</h2>
+        <span class="cal-badge">2026년 12월</span>
+      </div>
+      <div class="cal-kpis" id="daybot-cal-kpis"></div>
+      <div class="cal-grid" id="daybot-cal-grid"></div>
+      <div class="cal-note">※ 단타봇 2026년 12월 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 12월 한정 매일 15:30 자동 갱신)</div>
     </section>
     <script>
     const CAL_DATA = {cal_json};
+    const DAYBOT_CAL_DATA = {day_cal_json};
     const _calKeys = Object.keys(CAL_DATA).sort();
     const _initDate = _calKeys.length ? _calKeys[_calKeys.length - 1] : new Date().toISOString().slice(0, 10);
     let calYear = Number(_initDate.slice(0, 4));
@@ -777,10 +806,12 @@ def build():
       const avgPct = days ? (sumPct / days) : 0;
       const totCnt = wins + losses;
       const wr = totCnt ? ((wins / totCnt) * 100).toFixed(1) : '0.0';
+      const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
+      const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
       document.getElementById('cal-kpis').innerHTML = `
         <div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">${{days}}일 · ${{wr}}%</div></div>
-        <div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v ${{avgPct >= 0 ? 'pos' : 'neg'}}">${{avgPct >= 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
-        <div class="cal-kpi"><div class="k">상위2종목 월간 손익</div><div class="v ${{sumPnl >= 0 ? 'pos' : 'neg'}}">${{sumPnl >= 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+        <div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
+        <div class="cal-kpi"><div class="k">상위2종목 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
       `;
 
       const dows = ['일','월','화','수','목','금','토'];
@@ -794,10 +825,11 @@ def build():
         if (!rec) {{
           html += `<div class="cal-cell"><div class="cal-day">${{day}}</div></div>`;
         }} else {{
-          const isPos = Number(rec.avg_net_pct || 0) >= 0;
-          const pctStr = `${{rec.avg_net_pct >= 0 ? '+' : ''}}${{Number(rec.avg_net_pct).toFixed(2)}}%`;
-          const pnlK = `${{rec.top2_pnl >= 0 ? '+' : ''}}${{Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}}k`;
-          html += `<div class="cal-cell ${{isPos ? 'pos' : 'neg'}}">
+          const pct = Number(rec.avg_net_pct || 0);
+          const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
+          const pctStr = `${{pct > 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
+          const pnlK = `${{rec.top2_pnl > 0 ? '+' : ''}}${{Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}}k`;
+          html += `<div class="cal-cell ${{cls}}">
             <div class="cal-day">${{day}}</div>
             <div class="cal-pct">${{pctStr}}</div>
             <div class="cal-sub">${{pnlK}} · ${{rec.win_cnt}}승${{rec.loss_cnt}}패</div>
@@ -806,7 +838,68 @@ def build():
       }}
       document.getElementById('cal-grid').innerHTML = html;
     }}
+
+    function renderDaybotCalendar() {{
+      const y = 2026, m = 12;
+      const prefix = '2026-12-';
+      let recDays = 0, tradedDays = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0, bes = 0;
+      Object.entries(DAYBOT_CAL_DATA).forEach(([dt, v]) => {{
+        if (!dt.startsWith(prefix)) return;
+        recDays += 1;
+        const tot = Number(v.total || 0);
+        if (tot > 0) {{
+          tradedDays += 1;
+          sumPct += Number(v.avg_net_pct || 0);
+        }}
+        sumPnl += Number(v.total_pnl || 0);
+        wins += Number(v.win_cnt || 0);
+        losses += Number(v.loss_cnt || 0);
+        bes += Number(v.be_cnt || 0);
+      }});
+      const avgPct = tradedDays ? (sumPct / tradedDays) : 0;
+      const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
+      const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
+      document.getElementById('daybot-cal-kpis').innerHTML = `
+        <div class="cal-kpi"><div class="k">12월 결산 / 전적</div><div class="v">${{recDays}}일 · ${{wins}}승${{losses}}패</div></div>
+        <div class="cal-kpi"><div class="k">매매일 평균 수익률</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
+        <div class="cal-kpi"><div class="k">12월 합산 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+      `;
+
+      const dows = ['일','월','화','수','목','금','토'];
+      let html = dows.map((d, i) => `<div class="cal-dow ${{i===0?'sun':i===6?'sat':''}}">${{d}}</div>`).join('');
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const lastDay = new Date(y, m, 0).getDate();
+      for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+      for (let day = 1; day <= lastDay; day++) {{
+        const key = `${{prefix}}${{String(day).padStart(2, '0')}}`;
+        const rec = DAYBOT_CAL_DATA[key];
+        if (!rec) {{
+          html += `<div class="cal-cell"><div class="cal-day">${{day}}</div></div>`;
+        }} else if (Number(rec.total || 0) === 0) {{
+          html += `<div class="cal-cell flat">
+            <div class="cal-day">${{day}}</div>
+            <div class="cal-pct">0.00%</div>
+            <div class="cal-sub">관망</div>
+          </div>`;
+        }} else {{
+          const pct = Number(rec.avg_net_pct || 0);
+          const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
+          const pctStr = `${{pct > 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
+          const pnlK = `${{rec.total_pnl > 0 ? '+' : ''}}${{Math.round(rec.total_pnl / 1000).toLocaleString('ko-KR')}}k`;
+          const subStr = (rec.win_cnt === 0 && rec.loss_cnt === 0 && rec.be_cnt > 0)
+            ? `${{rec.be_cnt}}본절`
+            : `${{pnlK}} · ${{rec.win_cnt}}승${{rec.loss_cnt}}패`;
+          html += `<div class="cal-cell ${{cls}}">
+            <div class="cal-day">${{day}}</div>
+            <div class="cal-pct">${{pctStr}}</div>
+            <div class="cal-sub">${{subStr}}</div>
+          </div>`;
+        }}
+      }}
+      document.getElementById('daybot-cal-grid').innerHTML = html;
+    }}
     renderCalendar();
+    renderDaybotCalendar();
     </script>
     """
 

@@ -1,0 +1,47 @@
+{
+  "2026-12-01": {
+    "avg_net_pct": -0.9,
+    "be_cnt": 0,
+    "closed_cnt": 3,
+    "loss_cnt": 6,
+    "total": 9,
+    "total_pnl": -80800,
+    "win_cnt": 0
+  },
+  "2026-12-02": {
+    "avg_net_pct": 0.0,
+    "be_cnt": 1,
+    "closed_cnt": 0,
+    "loss_cnt": 0,
+    "total": 1,
+    "total_pnl": 0,
+    "win_cnt": 0
+  },
+  "2026-12-03": {
+    "avg_net_pct": -0.1,
+    "be_cnt": 2,
+    "closed_cnt": 1,
+    "loss_cnt": 2,
+    "total": 6,
+    "total_pnl": -5800,
+    "win_cnt": 1
+  },
+  "2026-12-04": {
+    "avg_net_pct": -1.35,
+    "be_cnt": 0,
+    "closed_cnt": 0,
+    "loss_cnt": 2,
+    "total": 2,
+    "total_pnl": -27100,
+    "win_cnt": 0
+  },
+  "2026-12-07": {
+    "avg_net_pct": 0.0,
+    "be_cnt": 0,
+    "closed_cnt": 0,
+    "loss_cnt": 0,
+    "total": 0,
+    "total_pnl": 0,
+    "win_cnt": 0
+  }
+}
