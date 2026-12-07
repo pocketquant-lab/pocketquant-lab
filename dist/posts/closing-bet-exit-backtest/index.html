@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과) | PocketQuant</title>
-  <meta name="description" content="국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다." />
+  <title>종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기) | PocketQuant</title>
+  <meta name="description" content="국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다." />
   <meta name="author" content="PocketQuant" />
   <link rel="canonical" href="https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/" />
   <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pquant.workers.dev/rss.xml" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PocketQuant" />
-  <meta property="og:title" content="종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과) | PocketQuant" />
-  <meta property="og:description" content="국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다." />
+  <meta property="og:title" content="종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기) | PocketQuant" />
+  <meta property="og:description" content="국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다." />
   <meta property="og:url" content="https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/style.css" />
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)", "description": "국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "종가베팅에서 +6%까지 못 가는 종목이 대부분 아닌가요?", "acceptedAnswer": {"@type": "Answer", "text": "맞습니다. 하지만 이미 1차(+1.7%)에서 절반을 수익 실현해 두었기 때문에, 남은 물량이 본절(+0.3%)이나 11시 타임아웃에 정리되어도 손실로 바뀌지 않으며, 간헐적으로 나오는 +6% 이상 슈팅 종목이 전체 기대수익을 크게 끌어올립니다."}}, {"@type": "Question", "name": "2분할(+1.7%/+6.0%)과 3분할(50/25/25) 중 초보자에게는 무엇이 나은가요?", "acceptedAnswer": {"@type": "Answer", "text": "순수 기대수익은 2분할(+1.7%/+6.0% + 11시 잔량컷)이 가장 높았지만, +3~4%에서 꺾이는 구간이 심리적으로 아쉽다면 3분할(50/25/25)이 훨씬 편안합니다."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)", "description": "국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "종가베팅에서 +6%까지 안 가는 날이 훨씬 많지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "맞아요. 대부분은 +6%까지 못 가요. 그래도 이미 +1.7%에서 절반을 수익 실현해 둔 상태라, 남은 절반이 본절(+0.3%)이나 11시 타임아웃에 걸려도 손실로 끝나지 않고 +6% 슈팅이 나오는 날 전체 기대수익을 크게 끌어올려 줍니다."}}, {"@type": "Question", "name": "2분할(+1.7%/+6%)이랑 3분할(50/25/25) 중에 뭐가 더 편한가요?", "acceptedAnswer": {"@type": "Answer", "text": "숫자로만 보면 2분할(+1.7%/+6% + 11시 잔량컷)이 제일 높았지만, +3%대에서 꺾이는 걸 보는 게 스트레스라면 3분할로 절반 이상 미리 챙기는 것도 충분히 좋은 선택입니다."}}, {"@type": "Question", "name": "11시 타임아웃은 1차 익절이 안 된 종목에도 적용하나요?", "acceptedAnswer": {"@type": "Answer", "text": "1차(+1.7%)가 이미 체결되고 남은 잔량만 11시에 정리하는 방식이 가장 균형이 좋았습니다. 초반에 눌렸다가 오후에 반등하는 종목을 11시에 약손실로 잘라내는 실수를 피할 수 있기 때문입니다."}}]}</script>
 
 </head>
 <body>
@@ -41,31 +41,35 @@
             <span>·</span>
             <span>작성: PocketQuant</span>
             <span>·</span>
-            <span>약 5분 읽기</span>
+            <span>약 6분 읽기</span>
           </div>
-          <h1>종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)</h1>
-          <div class="article-summary"><strong>핵심 요약:</strong> 종가베팅 43건(세금·수수료 0.23% 반영)을 1분봉으로 검증한 결과, 1차 +1.7%(50%) · 2차 +6.0%(50%) · 11:00 잔량 타임아웃 조합이 기존 +1.5%/+3.0% 2분할 대비 누적 순수익을 크게 끌어올렸습니다.</div>
-          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">왜 익절선을 다시 검증하게 되었을까?</a></li><li style="margin-left:0px"><a href="#sec-2">실험 조건 (세후 실전 기준)</a></li><li style="margin-left:0px"><a href="#sec-3">1. 2분할(+3%) vs 3분할 vs 2분할(+6%) 비교 결과</a></li><li style="margin-left:0px"><a href="#sec-4">2. 왜 +1.5%가 아니라 +1.7%가 스위트스팟이었을까?</a></li><li style="margin-left:0px"><a href="#sec-5">3. 11:00 타임아웃 청산이 수익을 더 끌어올린 이유</a></li><li style="margin-left:0px"><a href="#sec-6">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <h1>종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</h1>
+          <div class="article-summary"><strong>핵심 요약:</strong> 종가베팅 43건의 1분봉을 세금·수수료 0.23%까지 빼고 직접 돌려보니, 1차 +1.7%(50%) · 2차 +6.0%(50%) · 오전 11시 잔량 타임아웃 조합이 기존 +1.5%/+3.0% 2분할(+34.8만 원)보다 훨씬 높은 +57.5만 원(승률 83.7%)을 기록했습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">처음엔 +3%만 먹어도 감사하다고 생각했어요</a></li><li style="margin-left:0px"><a href="#sec-2">2분할(+3%) vs 3분할 vs 2분할(+6%), 숫자는 생각보다 솔직했어요</a></li><li style="margin-left:0px"><a href="#sec-3">+1.5%가 아니라 +1.7%에서 딱 멈춘 이유</a></li><li style="margin-left:0px"><a href="#sec-4">오후까지 끌지 않고 11시에 정리한 이유</a></li><li style="margin-left:0px"><a href="#sec-5">자주 묻는 질문</a></li></ul></div>
           <div class="ad-slot" data-slot="post-top"></div>
-          <h2 id="sec-1">왜 익절선을 다시 검증하게 되었을까?</h2>
-<p>종가베팅(오버나잇 단기 스윙)을 운영하다 보면 가장 자주 드는 고민이 하나 있습니다.</p>
-<p><em>&quot;+3%에 깔끔하게 다 팔고 나왔는데, 그 종목이 오전 중에 +9%, +14%까지 날아가는 걸 볼 때 익절선을 높여야 할까?&quot;</em></p>
-<p>감으로 판단하면 대박 종목 몇 개만 기억나기 쉽습니다. 반대로 +3.5%까지만 갔다가 종가에 본전으로 밀리는 종목이 더 많다면, 익절선을 높였다가 오히려 수익이 줄어들 수도 있습니다. 그래서 <strong>실제 최근 국내 주식 종가베팅 후보 43건의 익일 1분봉 데이터</strong>를 모아 세금·수수료(<code>0.23%</code>)까지 동일하게 반영해 시뮬레이션을 돌려보았습니다.</p>
-<h2 id="sec-2">실험 조건 (세후 실전 기준)</h2>
-<ul><li><strong>표본:</strong> 장 마감 수급·추세 필터를 통과한 1순위 후보 43건 (건당 100만 원 투입 가정)</li><li><strong>실비용 반영:</strong> 왕복 수수료 및 거래세 <strong>0.23%</strong> 차감</li><li><strong>공통 방어 규칙:</strong> 1차 익절(50%) 체결 시 남은 물량은 본절(<code>+0.3%</code>) 스톱 가동, 손절선 <code>-3.0%</code></li></ul>
-<h2 id="sec-3">1. 2분할(+3%) vs 3분할 vs 2분할(+6%) 비교 결과</h2>
-<div class="table-wrap"><table><thead><tr><th>전략 구성</th><th>누적 순손익 (43건)</th><th>건당 평균</th><th>승률</th><th>특징</th></tr></thead><tbody><tr><td>기존 2분할 (<code>+1.5% / +3.0%</code>, 종가)</td><td>+348,492원</td><td>+0.70%</td><td>81%+</td><td>안정적이지만 급등 슈팅 포기</td></tr><tr><td>3분할 (<code>+1.5 / +3.0 / +6.0%</code>, 50/25/25)</td><td>+382,501원</td><td>+0.77%</td><td>83%+</td><td>심리적 밸런스 우수</td></tr><tr><td>2분할 (<code>+1.5% / +6.0%</code>, 종가)</td><td>+496,972원</td><td>+1.16%</td><td>83.7%</td><td>슈팅 1건이 반납 손실 상쇄</td></tr><tr><td><strong>2분할 (<code>+1.7% / +6.0%</code>, 11시 잔량컷)</strong></td><td><strong>+575,447원</strong></td><td><strong>+1.34%</strong></td><td><strong>83.7%</strong></td><td><strong>수익률·자금회전 1위</strong></td></tr></tbody></table></div>
-<p>데이터에서 가장 뚜렷하게 드러난 점은 <strong>1차 익절선의 민감도</strong>였습니다.</p>
-<h2 id="sec-4">2. 왜 +1.5%가 아니라 +1.7%가 스위트스팟이었을까?</h2>
-<p>수수료·세금(<code>0.23%</code>)을 감안해 1차 익절선을 <code>+1.5%</code>에서 <code>+2.0%</code>까지 <code>0.1%p</code>씩 올려보며 1차 도달률과 승률을 비교했습니다.</p>
-<div class="table-wrap"><table><thead><tr><th>1차 익절선 (<code>TP2=+6.0%</code>, 11시 잔량컷)</th><th>누적 순손익</th><th>건당 평균</th><th>1차 도달</th><th>승률</th></tr></thead><tbody><tr><td><code>+1.5%</code></td><td>+516,714원</td><td>+1.20%</td><td>36/43</td><td>83.7%</td></tr><tr><td><code>+1.6%</code></td><td>+563,708원</td><td>+1.31%</td><td>36/43</td><td>83.7%</td></tr><tr><td><strong><code>+1.7%</code></strong></td><td><strong>+575,447원</strong></td><td><strong>+1.34%</strong></td><td><strong>36/43</strong></td><td><strong>83.7%</strong></td></tr><tr><td><code>+1.8%</code></td><td>+479,241원</td><td>+1.11%</td><td>32/43</td><td>74.4%</td></tr><tr><td><code>+2.0%</code></td><td>+472,070원</td><td>+1.10%</td><td>31/43</td><td>72.1%</td></tr></tbody></table></div>
-<ul><li><strong><code>+1.7%</code>까지는 1차 체결률(<code>36/43</code>)이 단 한 건도 줄지 않으면서</strong>, 수수료를 떼고도 1차에서 순수 <code>+1.47%</code>를 확보해 건당 수익이 꾸준히 쌓였습니다.</li><li>반면 <strong><code>+1.8%</code>부터는 갑자기 4종목이 1차 익절을 놓치며</strong> 승률과 누적 수익이 뚝 떨어졌습니다.</li></ul>
-<h2 id="sec-5">3. 11:00 타임아웃 청산이 수익을 더 끌어올린 이유</h2>
-<p>종가베팅 종목의 시세는 대부분 <strong>오전 <code>09:00 ~ 11:00</code> 사이</strong>에 승부가 납니다. 오전에 1차(<code>+1.7%</code>)를 달성하고도 <code>11:00</code>까지 <code>+6.0%</code>를 못 뚫은 잔량을 오후 종가(<code>15:20</code>)까지 끌고 가면, 오후장 수급 이탈로 수익을 반납하는 경우가 많았습니다.</p>
-<p>1차 체결 후 남은 50%를 <strong><code>11:00</code>에 깔끔하게 타임아웃 정리</strong>하면 수익 반납을 막는 동시에, 오전 중에 현금을 회수해 자금 회전율도 높아집니다.</p>
-<h2 id="sec-6">자주 묻는 질문 (FAQ)</h2>
-<div class="faq-item"><div class="faq-q">Q. 종가베팅에서 +6%까지 못 가는 종목이 대부분 아닌가요?</div><div class="faq-a">맞습니다. 하지만 이미 1차(+1.7%)에서 절반을 수익 실현해 두었기 때문에, 남은 물량이 본절(+0.3%)이나 11시 타임아웃에 정리되어도 손실로 바뀌지 않으며, 간헐적으로 나오는 +6% 이상 슈팅 종목이 전체 기대수익을 크게 끌어올립니다.</div></div>
-<div class="faq-item"><div class="faq-q">Q. 2분할(+1.7%/+6.0%)과 3분할(50/25/25) 중 초보자에게는 무엇이 나은가요?</div><div class="faq-a">순수 기대수익은 2분할(+1.7%/+6.0% + 11시 잔량컷)이 가장 높았지만, +3~4%에서 꺾이는 구간이 심리적으로 아쉽다면 3분할(50/25/25)이 훨씬 편안합니다.</div></div>
+          <h2 id="sec-1">처음엔 +3%만 먹어도 감사하다고 생각했어요</h2>
+<p>직장 다니면서 퇴근 후 소액(시드 200만 원)으로 종가베팅 자동화 실험을 굴리고 있어요. 처음 세팅했던 규칙은 아주 단순했어요. 다음 날 장이 열리면 <strong>+1.5%에 절반 팔고, +3.0%에 나머지 절반을 파는 2분할</strong>이었죠.</p>
+<p>그런데 며칠 전부터 복기할 때마다 계속 걸리는 게 생기더라고요. 오전 9시 5분쯤 +3%에 깔끔하게 다 팔고 나왔는데, 점심쯤 차트를 열어보면 +9%, 심하면 +14%까지 치솟아 있는 종목들이 종종 보였거든요.</p>
+<p>물론 사람 기억은 원래 아까운 대박 종목만 크게 남기 마련이잖아요. 혹시 +3.5%쯤 갔다가 종가에 본전까지 흘러내리는 종목이 훨씬 많다면, 괜히 익절선을 높였다가 손해만 볼 수도 있고요. 그래서 감으로 바꾸지 말고, <strong>최근 제 기준을 통과한 43건의 익일 1분봉 데이터</strong>를 전부 긁어서 직접 비교해 봤어요. 토스증권 실제 왕복 비용(수수료+거래세 <strong>0.23%</strong>)도 빠짐없이 뺐습니다.</p>
+<figure class="chart-fig"><img src="/images/exit-backtest-43.svg" alt="종가베팅 익절 전략별 43건 누적 순손익 비교" loading="lazy" /><figcaption>종가베팅 익절 전략별 43건 누적 순손익 비교</figcaption></figure>
+<h2 id="sec-2">2분할(+3%) vs 3분할 vs 2분할(+6%), 숫자는 생각보다 솔직했어요</h2>
+<p>건당 100만 원씩 들어갔다고 가정하고 4가지 방식을 돌려본 결과입니다. 1차 익절(50%)이 체결되면 남은 물량은 본절(+0.3%)로 올려두는 조건은 모두 똑같이 걸었어요.</p>
+<div class="table-wrap"><table><thead><tr><th>매도 방식</th><th>43건 누적 순손익</th><th>건당 평균</th><th>승률</th></tr></thead><tbody><tr><td>기존 2분할 (+1.5% / +3.0%, 종가)</td><td>+348,492원</td><td>+0.70%</td><td>81%+</td></tr><tr><td>3분할 (+1.5% / +3.0% / +6.0%, 종가)</td><td>+382,501원</td><td>+0.77%</td><td>83%+</td></tr><tr><td>2분할 (+1.5% / +6.0%, 종가)</td><td>+496,972원</td><td>+1.16%</td><td>83.7%</td></tr><tr><td><strong>2분할 (+1.7% / +6.0%, 11시 잔량컷)</strong></td><td><strong>+575,447원</strong></td><td><strong>+1.34%</strong></td><td><strong>83.7%</strong></td></tr></tbody></table></div>
+<p>솔직히 저는 3분할이 제일 무난할 줄 알았는데, 막상 돌려보니 <strong>2분할(+1.7% / +6.0%)에 11시 타임아웃</strong>을 붙인 쪽이 기존 방식보다 22만 원 넘게 더 벌어주더라고요.</p>
+<p>이유를 뜯어보니 단순했어요. +3.8%까지 갔다가 종가에 밀려 6천 원 정도 덜 먹는 날도 분명 있었지만, <strong>한 번씩 터지는 +6% 이상 슈팅 종목 한 건이 그 아쉬움을 두 배 넘게 메워줬습니다.</strong></p>
+<h2 id="sec-3">+1.5%가 아니라 +1.7%에서 딱 멈춘 이유</h2>
+<p>수수료랑 세금이 0.23% 빠지니까 1차 익절선을 조금만 더 올려볼까 싶어서, <code>+1.5%</code>부터 <code>+2.0%</code>까지 <code>0.1%p</code>씩 바꿔가며 돌려봤어요.</p>
+<div class="table-wrap"><table><thead><tr><th>1차 익절선 (2차 +6.0%, 11시 잔량컷)</th><th>43건 누적 순손익</th><th>1차 도달</th><th>승률</th></tr></thead><tbody><tr><td>+1.5%</td><td>+516,714원</td><td>36 / 43</td><td>83.7%</td></tr><tr><td>+1.6%</td><td>+563,708원</td><td>36 / 43</td><td>83.7%</td></tr><tr><td><strong>+1.7%</strong></td><td><strong>+575,447원</strong></td><td><strong>36 / 43</strong></td><td><strong>83.7%</strong></td></tr><tr><td>+1.8%</td><td>+479,241원</td><td>32 / 43</td><td>74.4%</td></tr><tr><td>+2.0%</td><td>+472,070원</td><td>31 / 43</td><td>72.1%</td></tr></tbody></table></div>
+<p>이 표를 보고 좀 놀랐어요. <code>+1.7%</code>까지는 1차 체결되는 종목 수(36건)가 단 한 건도 줄지 않으면서 수수료 떼고도 건당 순수 +1.47%씩 차곡차곡 챙겨졌는데, <strong>딱 <code>+1.8%</code>로 올리는 순간 4종목이 미체결로 빠져나가며 수익이 10만 원 가까이 깎이더라고요.</strong></p>
+<p>욕심내서 +2%까지 올렸으면 오히려 역효과 날 뻔했습니다.</p>
+<h2 id="sec-4">오후까지 끌지 않고 11시에 정리한 이유</h2>
+<p>또 하나 재밌었던 건 시간대였어요. 종가베팅 종목은 오전 9시부터 11시 사이에 힘이 다 나오는 경우가 대부분이더라고요. 오전에 1차(+1.7%)를 챙기고도 <strong>11시까지 +6%를 못 뚫은 잔량</strong>을 오후 3시까지 들고 있으면, 슬금슬금 흘러내리며 수익을 반납하는 날이 많았습니다.</p>
+<p>그래서 1차 익절 후 남은 절반은 <strong>11시에 시장가로 정리하는 규칙</strong>으로 바꿨더니, 수익도 올라가고 오전 중에 현금이 회수돼서 심리적으로도 훨씬 편해졌어요. 실제로 제가 직접 매수했던 최근 10건에 이 규칙을 대입해 봐도 수동 매도(+93,223원)보다 높은 +114,200원(10전 10승)이 나왔습니다.</p>
+<h2 id="sec-5">자주 묻는 질문</h2>
+<div class="faq-item"><div class="faq-q">Q. 종가베팅에서 +6%까지 안 가는 날이 훨씬 많지 않나요?</div><div class="faq-a">맞아요. 대부분은 +6%까지 못 가요. 그래도 이미 +1.7%에서 절반을 수익 실현해 둔 상태라, 남은 절반이 본절(+0.3%)이나 11시 타임아웃에 걸려도 손실로 끝나지 않고 +6% 슈팅이 나오는 날 전체 기대수익을 크게 끌어올려 줍니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 2분할(+1.7%/+6%)이랑 3분할(50/25/25) 중에 뭐가 더 편한가요?</div><div class="faq-a">숫자로만 보면 2분할(+1.7%/+6% + 11시 잔량컷)이 제일 높았지만, +3%대에서 꺾이는 걸 보는 게 스트레스라면 3분할로 절반 이상 미리 챙기는 것도 충분히 좋은 선택입니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 11시 타임아웃은 1차 익절이 안 된 종목에도 적용하나요?</div><div class="faq-a">1차(+1.7%)가 이미 체결되고 남은 잔량만 11시에 정리하는 방식이 가장 균형이 좋았습니다. 초반에 눌렸다가 오후에 반등하는 종목을 11시에 약손실로 잘라내는 실수를 피할 수 있기 때문입니다.</div></div>
+<blockquote><strong>다음 글 이어서 읽기</strong><br />익절선은 +1.7% / +6.0%로 가닥이 잡혔는데, 막상 돌려보니 손절선을 -1.5%로 좁게 잡았을 때 반등할 종목에 자꾸 털리더라고요.<br /><a href="/posts/stop-loss-15-vs-30-backtest/">종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 바로 읽기</a></blockquote>
           <div class="ad-slot" data-slot="post-bottom"></div>
           <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>

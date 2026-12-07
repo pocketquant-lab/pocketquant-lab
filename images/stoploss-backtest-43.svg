@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <rect width="760" height="340" rx="12" fill="#f8fafc"/>
+  <text x="28" y="38" font-size="17" font-weight="800" fill="#0f172a">종가베팅 손절폭별 43건 누적 순손익 및 손절 횟수</text>
+  <text x="28" y="59" font-size="12" fill="#64748b">익절 +1.7%/+6.0% (11시 잔량컷) 고정 · 세금/수수료 0.23% 반영 · 출처: PocketQuant</text>
+
+  <g transform="translate(28,84)">
+    <text x="0" y="18" font-size="13" font-weight="600" fill="#334155">SL -1.0% (손절 14건)</text>
+    <rect x="170" y="3" width="302" height="22" rx="5" fill="#cbd5e1"/>
+    <text x="482" y="19" font-size="12.5" font-weight="700" fill="#475569">+446,337원 (승률 67.4%)</text>
+
+    <text x="0" y="54" font-size="13" font-weight="600" fill="#334155">SL -1.5% (손절 11건)</text>
+    <rect x="170" y="39" width="327" height="22" rx="5" fill="#94a3b8"/>
+    <text x="507" y="55" font-size="12.5" font-weight="700" fill="#475569">+483,610원 (승률 74.4%)</text>
+
+    <text x="0" y="90" font-size="13" font-weight="600" fill="#334155">SL -2.0% (손절 9건)</text>
+    <rect x="170" y="75" width="334" height="22" rx="5" fill="#64748b"/>
+    <text x="514" y="91" font-size="12.5" font-weight="700" fill="#334155">+494,043원 (승률 79.1%)</text>
+
+    <text x="0" y="126" font-size="13" font-weight="600" fill="#334155">SL -2.5% (손절 5건)</text>
+    <rect x="170" y="111" width="378" height="22" rx="5" fill="#3b82f6"/>
+    <text x="558" y="127" font-size="12.5" font-weight="700" fill="#1d4ed8">+558,412원 (승률 81.4%)</text>
+
+    <text x="0" y="163" font-size="13" font-weight="800" fill="#0f172a">SL -3.0% (손절 3건)</text>
+    <rect x="170" y="147" width="401" height="25" rx="5" fill="#2563eb"/>
+    <text x="581" y="164" font-size="13" font-weight="800" fill="#1e40af">+592,174원 (83.7%)</text>
+    <text x="180" y="164" font-size="11.5" font-weight="700" fill="#ffffff">09:03 적용 시 +610,425원 · 최악 MDD -3.22%</text>
+
+    <text x="0" y="200" font-size="13" font-weight="600" fill="#334155">SL -3.5% (손절 3건)</text>
+    <rect x="170" y="185" width="390" height="22" rx="5" fill="#60a5fa"/>
+    <text x="570" y="201" font-size="12.5" font-weight="700" fill="#334155">+577,206원 (승률 83.7%)</text>
+  </g>
+  <line x1="28" y1="306" x2="732" y2="306" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="28" y="325" font-size="11.5" fill="#64748b">※ -3.0%를 이탈한 3종목 중 당일 본전까지 회복한 사례는 0건(0%)</text>
+</svg>

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>토스증권 조건주문 완벽 정리: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 활용법 | PocketQuant</title>
-  <meta name="description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 실전 활용법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
+  <title>토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이 | PocketQuant</title>
+  <meta name="description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
   <meta name="author" content="PocketQuant" />
   <link rel="canonical" href="https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/" />
   <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pquant.workers.dev/rss.xml" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PocketQuant" />
-  <meta property="og:title" content="토스증권 조건주문 완벽 정리: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 활용법 | PocketQuant" />
-  <meta property="og:description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 실전 활용법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
+  <meta property="og:title" content="토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이 | PocketQuant" />
+  <meta property="og:description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
   <meta property="og:url" content="https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/style.css" />
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "토스증권 조건주문 완벽 정리: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 활용법", "description": "토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 실전 활용법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "국내 주식 조건주문은 프리마켓이나 애프터마켓(NXT)에서도 발동되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 토스증권 국내 주식 조건주문은 KRX 정규장 시간대에만 감시 및 발동됩니다. 등록 자체는 장 마감 후 밤에도 미리 해둘 수 있습니다."}}, {"@type": "Question", "name": "OCO에서 손절 지정가를 감시가보다 낮게 넣으면 정말 그 낮은 가격에 손해 보고 팔리나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. KRX 거래소는 매도 지정가보다 높은 매수 호가가 존재하면 무조건 유리한 가격(최우선 매수 호가)부터 체결해 줍니다. 따라서 감시가보다 4~5호가 낮게 넣는 것은 급락 시 미체결을 방지하는 안전한 체결 보험 역할을 합니다."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이", "description": "토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "토스증권 국내주식 조건주문은 프리마켓이나 애프터마켓(NXT)에서도 체결되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 국내주식 조건주문은 등록 자체는 장 마감 후에도 미리 할 수 있지만, 실제 가격 감시와 주문 발동은 KRX 정규장(09:00~15:30) 시간대에만 작동합니다."}}, {"@type": "Question", "name": "OCO 손절 지정가를 감시가보다 5호가 낮게 적으면 정말 5호가 싸게 손해 보고 팔리나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. KRX 거래소 체결 원칙상 매수 호가가 내 지정가보다 높으면 최우선 매수 호가(현재 시장가 수준)로 체결됩니다. 감시가보다 낮게 적는 건 급락 시 호가가 비어 미체결되는 상황을 막는 안전장치입니다."}}, {"@type": "Question", "name": "전날 밤에 +1.7%와 +6.0% 익절 조건주문을 미리 걸어두면 다음 날 9시에 자동으로 팔리나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. KRX 정규장이 시작된 뒤 주가가 설정한 감시가에 도달하면 토스증권 서버가 지정가 매도 주문을 자동으로 접수합니다."}}]}</script>
 
 </head>
 <body>
@@ -41,25 +41,30 @@
             <span>·</span>
             <span>작성: PocketQuant</span>
             <span>·</span>
-            <span>약 4분 읽기</span>
+            <span>약 5분 읽기</span>
           </div>
-          <h1>토스증권 조건주문 완벽 정리: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 활용법</h1>
-          <div class="article-summary"><strong>핵심 요약:</strong> 토스증권 조건주문은 장 마감 후에도 미리 등록할 수 있으며 국내주식은 KRX 정규장에서 토스 서버가 자동 감시합니다. 익절만 걸 때는 SINGLE 지정가, 손절만 걸 때는 SINGLE 시장가, 동시 감시는 OCO(손절 지정가 -5호가 여유)가 가장 안전합니다.</div>
-          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">직장인에게 조건주문이 필수인 이유</a></li><li style="margin-left:0px"><a href="#sec-2">1. 토스증권 조건주문 2가지 핵심 유형 비교</a></li><li style="margin-left:0px"><a href="#sec-3">2. 시장가 손절 vs 지정가 손절, 무엇이 더 안전할까?</a></li><li style="margin-left:0px"><a href="#sec-4">3. 실전 조합 예시 (퇴근 후 1분 세팅)</a></li><li style="margin-left:0px"><a href="#sec-5">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <h1>토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이</h1>
+          <div class="article-summary"><strong>핵심 요약:</strong> 토스증권 조건주문은 장 마감 후 밤에도 미리 등록할 수 있으며 국내주식은 KRX 정규장에서 토스 서버가 자동 감시합니다. 익절만 따로 걸 때는 SINGLE 지정가, 손절만 확실히 걸 때는 SINGLE 시장가, 익절과 손절을 동시에 걸 때는 OCO 지정가(손절 주문가 -4~5호가 여유)가 가장 안전합니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">출근길에 호가창 못 보는 직장인에게 조건주문이 꼭 필요한 이유</a></li><li style="margin-left:0px"><a href="#sec-2">토스증권 SINGLE vs OCO 조건주문 한눈에 비교</a></li><li style="margin-left:0px"><a href="#sec-3">시장가 손절 vs 지정가 손절, 급락할 때 뭐가 다를까?</a></li><li style="margin-left:0px"><a href="#sec-4">내가 실제로 쓰는 퇴근 후 1분 매도 세팅 루틴</a></li><li style="margin-left:0px"><a href="#sec-5">자주 묻는 질문</a></li></ul></div>
           <div class="ad-slot" data-slot="post-top"></div>
-          <h2 id="sec-1">직장인에게 조건주문이 필수인 이유</h2>
-<p>종가베팅이나 스윙 매매를 하다 보면 오전 9시 출근길이나 회의 중에 급등·급락이 나오는 경우가 많습니다. 일반 지정가 주문은 장운영시간 외에는 걸 수 없고, 손절은 일반 지정가로 걸어두면 현재가보다 낮아서 즉시 팔려버립니다.</p>
-<p>이때 활용하는 기능이 바로 <strong>증권사 서버가 가격을 감시하다가 조건 도달 시 주문을 내주는 조건주문(Conditional Order)</strong>입니다.</p>
-<h2 id="sec-2">1. 토스증권 조건주문 2가지 핵심 유형 비교</h2>
-<div class="table-wrap"><table><thead><tr><th>구분</th><th><code>SINGLE</code> (단일 조건)</th><th><code>OCO</code> (익절 + 손절 동시감시)</th></tr></thead><tbody><tr><td><strong>동작 방식</strong></td><td>설정한 가격 1개 도달 시 매수/매도 실행</td><td>익절·손절 2개를 동시 감시, <strong>한쪽 발동 시 반대쪽 자동 취소</strong></td></tr><tr><td><strong>지원 호가</strong></td><td><strong>지정가(<code>LIMIT</code>) / 시장가(<code>MARKET</code>) 모두 가능</strong></td><td><strong>지정가(<code>LIMIT</code>)만 지원</strong></td></tr><tr><td><strong>장 마감 후 등록</strong></td><td>가능 (KRX 정규장에서 발동)</td><td>가능 (KRX 정규장에서 발동)</td></tr><tr><td><strong>추천 용도</strong></td><td>익절만 따로 걸거나, <strong>시장가 손절 보험</strong>용</td><td>익절·손절을 한 번에 묶어 관리할 때</td></tr></tbody></table></div>
-<h2 id="sec-3">2. 시장가 손절 vs 지정가 손절, 무엇이 더 안전할까?</h2>
-<p>손절의 목적은 <em>&quot;더 큰 폭락을 막고 확실히 빠져나오는 것&quot;</em>입니다.</p>
-<ul><li><strong>단독 손절(<code>SINGLE</code>)이라면 무조건 <code>시장가(MARKET)</code> 추천:</strong> 급락장에서는 호가가 1~2초 만에 3~4호가씩 건너뛰기 때문에, 딱 <code>-3.0%</code> 지정가로 걸면 미체결된 채 <code>-7%</code>까지 물릴 위험이 있습니다.</li><li><strong>익절+손절 동시감시(<code>OCO</code>)를 쓸 때의 실전 팁:</strong> OCO는 지정가만 지원하지만, <strong>손절 감시가보다 주문 지정가를 4~5호가 아래로 넉넉히 입력</strong>해 두면 됩니다. 한국 거래소(KRX) 규칙상 매수 호가가 내 지정가보다 높으면 가장 비싼 매수 호가(= 사실상 시장가)에 즉시 체결되므로 미체결 위험을 크게 줄일 수 있습니다.</li></ul>
-<h2 id="sec-4">3. 실전 조합 예시 (퇴근 후 1분 세팅)</h2>
-<ol><li><strong>1차 익절(50%):</strong> <code>SINGLE</code> 지정가로 <code>+1.7%</code> 조건주문 미리 등록</li><li><strong>2차 익절(50%):</strong> <code>SINGLE</code> 지정가로 <code>+6.0%</code> 조건주문 미리 등록</li><li><strong>손절 방어:</strong> 개장 초반 3분 흔들기를 피하기 위해 <code>09:03</code>에 <code>SINGLE 시장가</code> 손절(<code>-3.0%</code>)을 가동하면, 내 폰이나 개인 서버가 꺼져 있어도 <strong>토스증권 서버가 KRX 정규장 내내 직접 감시</strong>해 줍니다.</li></ol>
-<h2 id="sec-5">자주 묻는 질문 (FAQ)</h2>
-<div class="faq-item"><div class="faq-q">Q. 국내 주식 조건주문은 프리마켓이나 애프터마켓(NXT)에서도 발동되나요?</div><div class="faq-a">아니요. 토스증권 국내 주식 조건주문은 KRX 정규장 시간대에만 감시 및 발동됩니다. 등록 자체는 장 마감 후 밤에도 미리 해둘 수 있습니다.</div></div>
-<div class="faq-item"><div class="faq-q">Q. OCO에서 손절 지정가를 감시가보다 낮게 넣으면 정말 그 낮은 가격에 손해 보고 팔리나요?</div><div class="faq-a">아닙니다. KRX 거래소는 매도 지정가보다 높은 매수 호가가 존재하면 무조건 유리한 가격(최우선 매수 호가)부터 체결해 줍니다. 따라서 감시가보다 4~5호가 낮게 넣는 것은 급락 시 미체결을 방지하는 안전한 체결 보험 역할을 합니다.</div></div>
+          <h2 id="sec-1">출근길에 호가창 못 보는 직장인에게 조건주문이 꼭 필요한 이유</h2>
+<p>익절선과 손절선을 아무리 잘 정해놔도, 오전 9시에 출근하거나 회의 중이면 제때 매도 버튼을 누르기가 정말 어렵잖아요. 특히 일반 지정가 매도는 장 마감 후 밤에는 걸어둘 수 없고, 현재가보다 낮은 가격에 손절 주문을 내면 그 자리에서 바로 팔려버립니다.</p>
+<p>이 문제를 해결해 주는 게 <strong>증권사 서버가 가격을 대신 감시하다가 조건이 맞으면 주문을 넣어주는 조건주문</strong>이에요. 저도 종가베팅 매매를 자동화하면서 토스증권의 <code>SINGLE</code>과 <code>OCO</code> 조건주문을 직접 비교해 보고 세팅 방식을 정리해 뒀습니다.</p>
+<h2 id="sec-2">토스증권 SINGLE vs OCO 조건주문 한눈에 비교</h2>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>SINGLE (단일 조건주문)</th><th>OCO (익절·손절 동시감시)</th></tr></thead><tbody><tr><td>감시 방식</td><td>가격 조건 1개 도달 시 매수 또는 매도</td><td>익절·손절 2개 동시 감시, 한쪽 체결 시 반대쪽 자동 취소</td></tr><tr><td>지원 호가 유형</td><td>지정가(LIMIT), 시장가(MARKET) 모두 가능</td><td>지정가(LIMIT)만 가능</td></tr><tr><td>등록 가능 시간</td><td>장 마감 후에도 미리 등록 가능</td><td>장 마감 후에도 미리 등록 가능</td></tr><tr><td>국내주식 발동 시간</td><td>KRX 정규장 (09:00 ~ 15:30)</td><td>KRX 정규장 (09:00 ~ 15:30)</td></tr><tr><td>추천 용도</td><td>익절만 분할 설정 / 시장가 손절 단독 설정</td><td>익절·손절을 한 번에 묶어 관리할 때</td></tr></tbody></table></div>
+<p>가장 큰 차이는 <strong>시장가 지원 여부</strong>예요. <code>OCO</code>는 익절이 되면 손절이 알아서 취소돼서 편하지만 지정가만 쓸 수 있고, <code>SINGLE</code>은 손절을 <strong>시장가(MARKET)</strong>로 걸 수 있습니다.</p>
+<h2 id="sec-3">시장가 손절 vs 지정가 손절, 급락할 때 뭐가 다를까?</h2>
+<p>손절에서 제일 무서운 건 &quot;가격은 떨어졌는데 내 주문이 안 팔리고 물리는 것&quot;이에요.</p>
+<ul><li><strong>손절만 단독으로 건다면 SINGLE 시장가가 가장 확실해요.</strong> 급락할 때는 호가가 1~2초 만에 3~4호가씩 건너뛰기 때문에, 딱 -3.0% 지정가로 걸어두면 체결이 안 되고 -6%, -7%까지 내려갈 수 있거든요.</li><li><strong>OCO(지정가)로 손절을 걸어야 한다면 &quot;4~5호가 여유&quot;를 두세요.</strong> 예를 들어 손절 감시가가 31,150원이라면, 주문 지정가는 30,900원처럼 4~5호가 낮게 입력하는 거예요. 한국 거래소(KRX)에서는 내 지정가보다 비싸게 사려는 매수 호가가 있으면 무조건 가장 비싼 매수 호가부터 체결해 주기 때문에, 사실상 시장가처럼 즉시 팔리면서도 미체결 위험을 크게 줄일 수 있습니다.</li></ul>
+<h2 id="sec-4">내가 실제로 쓰는 퇴근 후 1분 매도 세팅 루틴</h2>
+<p>저는 개장 초반 3분(09:00~09:02)의 호가 흔들기에 손절이 먼저 터지는 걸 피하고 싶어서, 익절과 손절을 아예 분리해서 쓰고 있어요.</p>
+<ol><li><strong>전날 밤(장 마감 후):</strong> 보유 수량의 50%는 <code>+1.7%</code> SINGLE 지정가 익절, 나머지 50%는 <code>+6.0%</code> SINGLE 지정가 익절로 미리 걸어둡니다.</li><li><strong>다음 날 오전 09:03:</strong> 개장 3분 호가 정리가 끝난 직후 <code>-3.0%</code> SINGLE 시장가 손절 조건주문을 걸어둡니다.</li><li><strong>오전 11:00:</strong> 이미 1차(+1.7%)가 팔린 상태에서 11시까지 +6%를 못 간 잔량만 깔끔하게 정리하고 오전 종가베팅을 마감합니다.</li></ol>
+<p>이렇게 해두면 폰을 계속 들여다보지 않아도 토스증권 서버가 KRX 정규장 동안 대신 감시해 줘서 직장 생활에 방해가 훨씬 덜하더라고요.</p>
+<h2 id="sec-5">자주 묻는 질문</h2>
+<div class="faq-item"><div class="faq-q">Q. 토스증권 국내주식 조건주문은 프리마켓이나 애프터마켓(NXT)에서도 체결되나요?</div><div class="faq-a">아니요. 국내주식 조건주문은 등록 자체는 장 마감 후에도 미리 할 수 있지만, 실제 가격 감시와 주문 발동은 KRX 정규장(09:00~15:30) 시간대에만 작동합니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. OCO 손절 지정가를 감시가보다 5호가 낮게 적으면 정말 5호가 싸게 손해 보고 팔리나요?</div><div class="faq-a">아닙니다. KRX 거래소 체결 원칙상 매수 호가가 내 지정가보다 높으면 최우선 매수 호가(현재 시장가 수준)로 체결됩니다. 감시가보다 낮게 적는 건 급락 시 호가가 비어 미체결되는 상황을 막는 안전장치입니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 전날 밤에 +1.7%와 +6.0% 익절 조건주문을 미리 걸어두면 다음 날 9시에 자동으로 팔리나요?</div><div class="faq-a">네. KRX 정규장이 시작된 뒤 주가가 설정한 감시가에 도달하면 토스증권 서버가 지정가 매도 주문을 자동으로 접수합니다.</div></div>
+<blockquote><strong>다음 글 예고</strong><br />이제 매도 규칙과 조건주문 세팅까지 자리를 잡았으니, 앞으로는 이 규칙 그대로 <strong>실제 소액 계좌에서 굴려본 주간 복기와 AI 자동화 대시보드를 만들며 겪은 시행착오</strong>를 하나씩 기록해 볼게요.</blockquote>
           <div class="ad-slot" data-slot="post-bottom"></div>
           <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>

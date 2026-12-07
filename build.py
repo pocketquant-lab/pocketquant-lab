@@ -31,6 +31,7 @@ CATEGORIES = {
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 POSTS_DIR = os.path.join(ROOT, "posts")
+IMAGES_DIR = os.path.join(ROOT, "images")
 DIST_DIR = os.path.join(ROOT, "dist")
 
 
@@ -96,6 +97,15 @@ def md_to_html(md: str):
 
         if stripped in ("---", "***", "___"):
             out.append("<hr />")
+            i += 1
+            continue
+
+        # Image block ![alt](src)
+        im = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
+        if im:
+            alt, src = im.group(1).strip(), im.group(2).strip()
+            cap = f"<figcaption>{html.escape(alt)}</figcaption>" if alt else ""
+            out.append(f'<figure class="chart-fig"><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy" />{cap}</figure>')
             i += 1
             continue
 
@@ -165,7 +175,7 @@ def md_to_html(md: str):
         i += 1
         while i < len(lines):
             nxt = lines[i].strip()
-            if not nxt or nxt.startswith(("#", ">", "```", "-", "*", "Q:")) or re.match(r"^\d+\.\s+", nxt) or "|" in nxt:
+            if not nxt or nxt.startswith(("#", ">", "```", "-", "*", "Q:", "![")) or re.match(r"^\d+\.\s+", nxt) or "|" in nxt:
                 break
             p_lines.append(nxt)
             i += 1
@@ -271,6 +281,9 @@ article.post pre {
   overflow-x: auto; font-size: 13.5px; line-height: 1.6;
 }
 article.post pre code { background: none; color: inherit; padding: 0; }
+.chart-fig { margin: 22px 0 26px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: center; }
+.chart-fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.chart-fig figcaption { margin-top: 8px; font-size: 12.5px; color: var(--text-3); }
 .table-wrap { overflow-x: auto; margin: 18px 0 22px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; }
@@ -370,6 +383,8 @@ def build():
     if os.path.exists(DIST_DIR):
         shutil.rmtree(DIST_DIR)
     os.makedirs(DIST_DIR, exist_ok=True)
+    if os.path.exists(IMAGES_DIR):
+        shutil.copytree(IMAGES_DIR, os.path.join(DIST_DIR, "images"), dirs_exist_ok=True)
     write_file("style.css", CSS.strip())
 
     posts = []
