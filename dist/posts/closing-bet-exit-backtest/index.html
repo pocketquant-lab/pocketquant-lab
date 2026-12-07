@@ -6,17 +6,17 @@
   <title>종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과) | PocketQuant</title>
   <meta name="description" content="국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다." />
   <meta name="author" content="PocketQuant" />
-  <link rel="canonical" href="https://pocketquant-lab.pages.dev/posts/closing-bet-exit-backtest/" />
-  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pages.dev/rss.xml" />
+  <link rel="canonical" href="https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pquant.workers.dev/rss.xml" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PocketQuant" />
   <meta property="og:title" content="종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과) | PocketQuant" />
   <meta property="og:description" content="국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다." />
-  <meta property="og:url" content="https://pocketquant-lab.pages.dev/posts/closing-bet-exit-backtest/" />
+  <meta property="og:url" content="https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/style.css" />
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)", "description": "국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pages.dev/posts/closing-bet-exit-backtest/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)", "description": "국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/closing-bet-exit-backtest/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "종가베팅에서 +6%까지 못 가는 종목이 대부분 아닌가요?", "acceptedAnswer": {"@type": "Answer", "text": "맞습니다. 하지만 이미 1차(+1.7%)에서 절반을 수익 실현해 두었기 때문에, 남은 물량이 본절(+0.3%)이나 11시 타임아웃에 정리되어도 손실로 바뀌지 않으며, 간헐적으로 나오는 +6% 이상 슈팅 종목이 전체 기대수익을 크게 끌어올립니다."}}, {"@type": "Question", "name": "2분할(+1.7%/+6.0%)과 3분할(50/25/25) 중 초보자에게는 무엇이 나은가요?", "acceptedAnswer": {"@type": "Answer", "text": "순수 기대수익은 2분할(+1.7%/+6.0% + 11시 잔량컷)이 가장 높았지만, +3~4%에서 꺾이는 구간이 심리적으로 아쉽다면 3분할(50/25/25)이 훨씬 편안합니다."}}]}</script>
 
 </head>
@@ -36,7 +36,7 @@
     
         <article class="post">
           <div class="post-meta">
-            <span class="cat-pill">🧪 투자 규칙 백테스트</span>
+            <span class="cat-pill">투자 규칙 백테스트</span>
             <span>2026-12-07</span>
             <span>·</span>
             <span>작성: PocketQuant</span>
@@ -44,8 +44,8 @@
             <span>약 5분 읽기</span>
           </div>
           <h1>종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)</h1>
-          <div class="article-summary"><strong>📌 핵심 요약:</strong> 종가베팅 43건(세금·수수료 0.23% 반영)을 1분봉으로 검증한 결과, 1차 +1.7%(50%) · 2차 +6.0%(50%) · 11:00 잔량 타임아웃 조합이 기존 +1.5%/+3.0% 2분할 대비 누적 순수익을 크게 끌어올렸습니다.</div>
-          <div class="toc-box"><strong>📑 목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">왜 익절선을 다시 검증하게 되었을까?</a></li><li style="margin-left:0px"><a href="#sec-2">실험 조건 (세후 실전 기준)</a></li><li style="margin-left:0px"><a href="#sec-3">1. 2분할(+3%) vs 3분할 vs 2분할(+6%) 비교 결과</a></li><li style="margin-left:0px"><a href="#sec-4">2. 왜 +1.5%가 아니라 +1.7%가 스위트스팟이었을까?</a></li><li style="margin-left:0px"><a href="#sec-5">3. 11:00 타임아웃 청산이 수익을 더 끌어올린 이유</a></li><li style="margin-left:0px"><a href="#sec-6">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <div class="article-summary"><strong>핵심 요약:</strong> 종가베팅 43건(세금·수수료 0.23% 반영)을 1분봉으로 검증한 결과, 1차 +1.7%(50%) · 2차 +6.0%(50%) · 11:00 잔량 타임아웃 조합이 기존 +1.5%/+3.0% 2분할 대비 누적 순수익을 크게 끌어올렸습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">왜 익절선을 다시 검증하게 되었을까?</a></li><li style="margin-left:0px"><a href="#sec-2">실험 조건 (세후 실전 기준)</a></li><li style="margin-left:0px"><a href="#sec-3">1. 2분할(+3%) vs 3분할 vs 2분할(+6%) 비교 결과</a></li><li style="margin-left:0px"><a href="#sec-4">2. 왜 +1.5%가 아니라 +1.7%가 스위트스팟이었을까?</a></li><li style="margin-left:0px"><a href="#sec-5">3. 11:00 타임아웃 청산이 수익을 더 끌어올린 이유</a></li><li style="margin-left:0px"><a href="#sec-6">자주 묻는 질문 (FAQ)</a></li></ul></div>
           <div class="ad-slot" data-slot="post-top"></div>
           <h2 id="sec-1">왜 익절선을 다시 검증하게 되었을까?</h2>
 <p>종가베팅(오버나잇 단기 스윙)을 운영하다 보면 가장 자주 드는 고민이 하나 있습니다.</p>
@@ -67,7 +67,7 @@
 <div class="faq-item"><div class="faq-q">Q. 종가베팅에서 +6%까지 못 가는 종목이 대부분 아닌가요?</div><div class="faq-a">맞습니다. 하지만 이미 1차(+1.7%)에서 절반을 수익 실현해 두었기 때문에, 남은 물량이 본절(+0.3%)이나 11시 타임아웃에 정리되어도 손실로 바뀌지 않으며, 간헐적으로 나오는 +6% 이상 슈팅 종목이 전체 기대수익을 크게 끌어올립니다.</div></div>
 <div class="faq-item"><div class="faq-q">Q. 2분할(+1.7%/+6.0%)과 3분할(50/25/25) 중 초보자에게는 무엇이 나은가요?</div><div class="faq-a">순수 기대수익은 2분할(+1.7%/+6.0% + 11시 잔량컷)이 가장 높았지만, +3~4%에서 꺾이는 구간이 심리적으로 아쉽다면 3분할(50/25/25)이 훨씬 편안합니다.</div></div>
           <div class="ad-slot" data-slot="post-bottom"></div>
-          <div class="disclaimer-box"><strong>⚠️ 투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
         </article>
         

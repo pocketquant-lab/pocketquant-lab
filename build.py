@@ -17,16 +17,16 @@ SITE = {
     "tagline": "AI로 용돈벌기 · 직장인 자동화 데이터 실험실",
     "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.",
     "author": "PocketQuant",
-    "base_url": os.getenv("SITE_URL", "https://pocketquant-lab.pages.dev").rstrip("/"),
+    "base_url": os.getenv("SITE_URL", "https://pocketquant-lab.pquant.workers.dev").rstrip("/"),
     "email": "contact@pocketquant.kr",
     "adsense_client": os.getenv("ADSENSE_CLIENT", ""),
     "lang": "ko",
 }
 
 CATEGORIES = {
-    "backtest": {"label": "투자 규칙 백테스트", "icon": "🧪", "color": "#2563eb"},
-    "review": {"label": "AI 봇 실전 복기", "icon": "📊", "color": "#059669"},
-    "automation": {"label": "AI 자동화 노트", "icon": "🤖", "color": "#7c3aed"},
+    "backtest": {"label": "투자 규칙 백테스트", "icon": "", "color": "#2563eb"},
+    "review": {"label": "AI 봇 실전 복기", "icon": "", "color": "#059669"},
+    "automation": {"label": "AI 자동화 노트", "icon": "", "color": "#7c3aed"},
 }
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -405,10 +405,10 @@ def build():
                 f'<li style="margin-left:{(lvl-2)*14}px"><a href="#{hid}">{html.escape(t)}</a></li>'
                 for lvl, hid, t in p["toc"]
             )
-            toc_html = f'<div class="toc-box"><strong>📑 목차</strong><ul>{toc_items}</ul></div>'
+            toc_html = f'<div class="toc-box"><strong>목차</strong><ul>{toc_items}</ul></div>'
 
         disclaimer = (
-            '<div class="disclaimer-box"><strong>⚠️ 투자 유의 및 면책 고지:</strong> '
+            '<div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> '
             '본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. '
             '과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. '
             '모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>'
@@ -416,7 +416,7 @@ def build():
         article_html = f"""
         <article class="post">
           <div class="post-meta">
-            <span class="cat-pill">{cat_info['icon']} {html.escape(cat_info['label'])}</span>
+            <span class="cat-pill">{html.escape(cat_info['label'])}</span>
             <span>{html.escape(p['date'])}</span>
             <span>·</span>
             <span>작성: {html.escape(SITE['author'])}</span>
@@ -424,7 +424,7 @@ def build():
             <span>약 {p['read_min']}분 읽기</span>
           </div>
           <h1>{html.escape(p['title'])}</h1>
-          <div class="article-summary"><strong>📌 핵심 요약:</strong> {html.escape(p['summary'])}</div>
+          <div class="article-summary"><strong>핵심 요약:</strong> {html.escape(p['summary'])}</div>
           {toc_html}
           <div class="ad-slot" data-slot="post-top"></div>
           {p['body_html']}
@@ -464,7 +464,7 @@ def build():
         cards_html.append(f"""
         <a class="post-card" data-cat="{p['category']}" href="{p['url']}">
           <div class="post-meta">
-            <span class="cat-pill">{ci['icon']} {html.escape(ci['label'])}</span>
+            <span class="cat-pill">{html.escape(ci['label'])}</span>
             <span>{html.escape(p['date'])}</span>
             <span>· 약 {p['read_min']}분</span>
           </div>
@@ -475,7 +475,7 @@ def build():
     cat_btns = '<button class="cat-btn active" onclick="filterCat(\'all\',this)">전체 ({})</button>'.format(len(posts))
     for ck, cv in CATEGORIES.items():
         cnt = sum(1 for p in posts if p["category"] == ck)
-        cat_btns += f'<button class="cat-btn" onclick="filterCat(\'{ck}\',this)">{cv["icon"]} {cv["label"]} ({cnt})</button>'
+        cat_btns += f'<button class="cat-btn" onclick="filterCat(\'{ck}\',this)">{cv["label"]} ({cnt})</button>'
 
     home_body = f"""
     <section class="hero">
@@ -517,9 +517,9 @@ def build():
             <p><strong>PocketQuant(포켓퀀트)</strong>는 감(感)이 아닌 <strong>실제 데이터와 백테스트</strong>로 소액 자동화 투자를 실험하는 1인 연구 블로그입니다.</p>
             <h2>무엇을 기록하나요?</h2>
             <ul>
-              <li><strong>🧪 투자 규칙 백테스트:</strong> 익절선·손절선·분할 매도·타임아웃 등 누구나 참고할 수 있는 매매 규칙을 실제 1분봉 데이터로 비교 검증합니다.</li>
-              <li><strong>📊 AI 봇 실전 복기:</strong> 장 마감 후 시장 수급 흐름과 이미 종료된 거래의 통계·교훈을 투명하게 복기합니다.</li>
-              <li><strong>🤖 AI 자동화 노트:</strong> 증권사 조건주문 활용법, AI를 활용한 대시보드 및 자동화 파이프라인 구축 경험을 공유합니다.</li>
+              <li><strong>투자 규칙 백테스트:</strong> 익절선·손절선·분할 매도·타임아웃 등 누구나 참고할 수 있는 매매 규칙을 실제 1분봉 데이터로 비교 검증합니다.</li>
+              <li><strong>AI 봇 실전 복기:</strong> 장 마감 후 시장 수급 흐름과 이미 종료된 거래의 통계·교훈을 투명하게 복기합니다.</li>
+              <li><strong>AI 자동화 노트:</strong> 증권사 조건주문 활용법, AI를 활용한 대시보드 및 자동화 파이프라인 구축 경험을 공유합니다.</li>
             </ul>
             <p>본 사이트는 특정 종목을 추천하거나 유료 리딩을 운영하지 않으며, 모든 콘텐츠는 공개된 데이터 실험 기록입니다.</p>
             </article>"""

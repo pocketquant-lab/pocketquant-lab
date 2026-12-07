@@ -6,17 +6,17 @@
   <title>종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증) | PocketQuant</title>
   <meta name="description" content="종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다." />
   <meta name="author" content="PocketQuant" />
-  <link rel="canonical" href="https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/" />
-  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pages.dev/rss.xml" />
+  <link rel="canonical" href="https://pocketquant-lab.pquant.workers.dev/posts/stop-loss-15-vs-30-backtest/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pquant.workers.dev/rss.xml" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PocketQuant" />
   <meta property="og:title" content="종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증) | PocketQuant" />
   <meta property="og:description" content="종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다." />
-  <meta property="og:url" content="https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/" />
+  <meta property="og:url" content="https://pocketquant-lab.pquant.workers.dev/posts/stop-loss-15-vs-30-backtest/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/style.css" />
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)", "description": "종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)", "description": "종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/stop-loss-15-vs-30-backtest/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "장중 단타와 종가베팅의 손절선을 다르게 잡아야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 장중 단타는 실시간 수급을 보고 진입하므로 -1.5% 내외의 짧은 손절이 유리하지만, 종가베팅은 밤사이 변동성과 시초가 휩소를 견뎌야 하므로 -2.5% ~ -3.0%의 여유 폭이 백테스트상 훨씬 유리했습니다."}}, {"@type": "Question", "name": "09:03에 손절선을 자동으로 거는 좋은 방법이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "증권사 공식 조건주문(SINGLE 시장가)을 09:03에 자동 등록해 두면, 개장 3분 휩소는 피하면서도 이후에는 증권사 서버가 직접 감시해 안정적으로 리스크를 통제할 수 있습니다."}}]}</script>
 
 </head>
@@ -36,7 +36,7 @@
     
         <article class="post">
           <div class="post-meta">
-            <span class="cat-pill">🧪 투자 규칙 백테스트</span>
+            <span class="cat-pill">투자 규칙 백테스트</span>
             <span>2026-12-07</span>
             <span>·</span>
             <span>작성: PocketQuant</span>
@@ -44,8 +44,8 @@
             <span>약 4분 읽기</span>
           </div>
           <h1>종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)</h1>
-          <div class="article-summary"><strong>📌 핵심 요약:</strong> 장중 단타와 달리 종가베팅에서는 -1.5% 손절이 장 초반 흔들기(휩소)에 과도하게 털리며, -3.0% 손절을 개장 3분 뒤인 09:03부터 적용했을 때 수익(+61만 원대)·승률(83.7%)·손익비(PF 5.16)가 모두 최적이었습니다.</div>
-          <div class="toc-box"><strong>📑 목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">&quot;손절은 짧을수록 안전하다&quot;는 말, 종가베팅에도 맞을까?</a></li><li style="margin-left:0px"><a href="#sec-2">1. 손절폭별 백테스트 비교 (43건, 건당 100만 원)</a></li><li style="margin-left:0px"><a href="#sec-3">2. 개장 직후 `-3.0%`를 깨면 반등할까? (09:03 vs 09:05 vs 09:15)</a></li><li style="margin-left:0px"><a href="#sec-4">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <div class="article-summary"><strong>핵심 요약:</strong> 장중 단타와 달리 종가베팅에서는 -1.5% 손절이 장 초반 흔들기(휩소)에 과도하게 털리며, -3.0% 손절을 개장 3분 뒤인 09:03부터 적용했을 때 수익(+61만 원대)·승률(83.7%)·손익비(PF 5.16)가 모두 최적이었습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">&quot;손절은 짧을수록 안전하다&quot;는 말, 종가베팅에도 맞을까?</a></li><li style="margin-left:0px"><a href="#sec-2">1. 손절폭별 백테스트 비교 (43건, 건당 100만 원)</a></li><li style="margin-left:0px"><a href="#sec-3">2. 개장 직후 `-3.0%`를 깨면 반등할까? (09:03 vs 09:05 vs 09:15)</a></li><li style="margin-left:0px"><a href="#sec-4">자주 묻는 질문 (FAQ)</a></li></ul></div>
           <div class="ad-slot" data-slot="post-top"></div>
           <h2 id="sec-1">&quot;손절은 짧을수록 안전하다&quot;는 말, 종가베팅에도 맞을까?</h2>
 <p>단타 매매에서는 보통 <code>-1.5%</code> 내외의 짧은 손절선이 교과서로 통합니다. 하지만 <strong>전날 종가에 매수해 다음날 시초가를 맞는 종가베팅</strong>에도 똑같이 <code>-1.5%</code> 손절을 적용하면 어떻게 될까요?</p>
@@ -63,7 +63,7 @@
 <div class="faq-item"><div class="faq-q">Q. 장중 단타와 종가베팅의 손절선을 다르게 잡아야 하나요?</div><div class="faq-a">네. 장중 단타는 실시간 수급을 보고 진입하므로 -1.5% 내외의 짧은 손절이 유리하지만, 종가베팅은 밤사이 변동성과 시초가 휩소를 견뎌야 하므로 -2.5% ~ -3.0%의 여유 폭이 백테스트상 훨씬 유리했습니다.</div></div>
 <div class="faq-item"><div class="faq-q">Q. 09:03에 손절선을 자동으로 거는 좋은 방법이 있나요?</div><div class="faq-a">증권사 공식 조건주문(SINGLE 시장가)을 09:03에 자동 등록해 두면, 개장 3분 휩소는 피하면서도 이후에는 증권사 서버가 직접 감시해 안정적으로 리스크를 통제할 수 있습니다.</div></div>
           <div class="ad-slot" data-slot="post-bottom"></div>
-          <div class="disclaimer-box"><strong>⚠️ 투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
           <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
         </article>
         
