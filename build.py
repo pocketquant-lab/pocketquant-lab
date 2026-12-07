@@ -765,16 +765,20 @@ def build():
       </div>
       <div class="cal-kpis" id="cal-kpis"></div>
       <div class="cal-grid" id="cal-grid"></div>
-      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 매일 18:15 자동 갱신)</div>
+      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
     </section>
     <section class="cal-section" id="daybot-calendar">
       <div class="cal-head">
         <h2>단타봇 수익률 달력</h2>
-        <span class="cal-badge">2026년 12월</span>
+        <div class="cal-nav">
+          <button onclick="shiftDaybotCalMonth(-1)">&lt;</button>
+          <span class="cal-month-lbl" id="daybot-cal-month-lbl">-</span>
+          <button onclick="shiftDaybotCalMonth(1)">&gt;</button>
+        </div>
       </div>
       <div class="cal-kpis" id="daybot-cal-kpis"></div>
       <div class="cal-grid" id="daybot-cal-grid"></div>
-      <div class="cal-note">※ 단타봇 2026년 12월 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 12월 한정 매일 15:30 자동 갱신)</div>
+      <div class="cal-note">※ 단타봇 당일 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 매일 장 마감 15:30 자동 갱신)</div>
     </section>
     <script>
     const CAL_DATA = {cal_json};
@@ -839,9 +843,21 @@ def build():
       document.getElementById('cal-grid').innerHTML = html;
     }}
 
+    const _dayKeys = Object.keys(DAYBOT_CAL_DATA).sort();
+    const _dayInitDate = _dayKeys.length ? _dayKeys[_dayKeys.length - 1] : new Date().toISOString().slice(0, 10);
+    let dayCalYear = Number(_dayInitDate.slice(0, 4));
+    let dayCalMonth = Number(_dayInitDate.slice(5, 7));
+
+    function shiftDaybotCalMonth(delta) {{
+      dayCalMonth += delta;
+      if (dayCalMonth < 1) {{ dayCalMonth = 12; dayCalYear -= 1; }}
+      if (dayCalMonth > 12) {{ dayCalMonth = 1; dayCalYear += 1; }}
+      renderDaybotCalendar();
+    }}
+
     function renderDaybotCalendar() {{
-      const y = 2026, m = 12;
-      const prefix = '2026-12-';
+      document.getElementById('daybot-cal-month-lbl').textContent = `${{dayCalYear}}년 ${{dayCalMonth}}월`;
+      const prefix = `${{dayCalYear}}-${{String(dayCalMonth).padStart(2, '0')}}-`;
       let recDays = 0, tradedDays = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0, bes = 0;
       Object.entries(DAYBOT_CAL_DATA).forEach(([dt, v]) => {{
         if (!dt.startsWith(prefix)) return;
@@ -860,15 +876,15 @@ def build():
       const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
       const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
       document.getElementById('daybot-cal-kpis').innerHTML = `
-        <div class="cal-kpi"><div class="k">12월 결산 / 전적</div><div class="v">${{recDays}}일 · ${{wins}}승${{losses}}패</div></div>
+        <div class="cal-kpi"><div class="k">월간 결산 / 전적</div><div class="v">${{recDays}}일 · ${{wins}}승${{losses}}패</div></div>
         <div class="cal-kpi"><div class="k">매매일 평균 수익률</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
-        <div class="cal-kpi"><div class="k">12월 합산 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+        <div class="cal-kpi"><div class="k">월간 합산 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
       `;
 
       const dows = ['일','월','화','수','목','금','토'];
       let html = dows.map((d, i) => `<div class="cal-dow ${{i===0?'sun':i===6?'sat':''}}">${{d}}</div>`).join('');
-      const firstDow = new Date(y, m - 1, 1).getDay();
-      const lastDay = new Date(y, m, 0).getDate();
+      const firstDow = new Date(dayCalYear, dayCalMonth - 1, 1).getDay();
+      const lastDay = new Date(dayCalYear, dayCalMonth, 0).getDate();
       for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
       for (let day = 1; day <= lastDay; day++) {{
         const key = `${{prefix}}${{String(day).padStart(2, '0')}}`;

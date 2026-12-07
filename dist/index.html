@@ -127,20 +127,24 @@
       </div>
       <div class="cal-kpis" id="cal-kpis"></div>
       <div class="cal-grid" id="cal-grid"></div>
-      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 매일 18:15 자동 갱신)</div>
+      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
     </section>
     <section class="cal-section" id="daybot-calendar">
       <div class="cal-head">
         <h2>단타봇 수익률 달력</h2>
-        <span class="cal-badge">2026년 12월</span>
+        <div class="cal-nav">
+          <button onclick="shiftDaybotCalMonth(-1)">&lt;</button>
+          <span class="cal-month-lbl" id="daybot-cal-month-lbl">-</span>
+          <button onclick="shiftDaybotCalMonth(1)">&gt;</button>
+        </div>
       </div>
       <div class="cal-kpis" id="daybot-cal-kpis"></div>
       <div class="cal-grid" id="daybot-cal-grid"></div>
-      <div class="cal-note">※ 단타봇 2026년 12월 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 12월 한정 매일 15:30 자동 갱신)</div>
+      <div class="cal-note">※ 단타봇 당일 장 마감 결산 기준 (종목당 100만원 시뮬레이션 · 매일 장 마감 15:30 자동 갱신)</div>
     </section>
     <script>
     const CAL_DATA = {"2026-12-01": {"avg_net_pct": 4.97, "loss_cnt": 0, "top2_pnl": 28909, "total": 3, "win_cnt": 3}, "2026-12-02": {"avg_net_pct": 1.7, "loss_cnt": 1, "top2_pnl": 31701, "total": 10, "win_cnt": 9}, "2026-12-03": {"avg_net_pct": -1.33, "loss_cnt": 4, "top2_pnl": 1319, "total": 5, "win_cnt": 1}, "2026-12-04": {"avg_net_pct": 0.33, "loss_cnt": 5, "top2_pnl": 18718, "total": 21, "win_cnt": 16}, "2026-12-07": {"avg_net_pct": 2.4, "loss_cnt": 0, "top2_pnl": 39665, "total": 3, "win_cnt": 3}};
-    const DAYBOT_CAL_DATA = {"2026-12-01": {"avg_net_pct": -0.9, "be_cnt": 0, "closed_cnt": 3, "loss_cnt": 6, "total": 9, "total_pnl": -80800, "win_cnt": 0}, "2026-12-02": {"avg_net_pct": 0.0, "be_cnt": 1, "closed_cnt": 0, "loss_cnt": 0, "total": 1, "total_pnl": 0, "win_cnt": 0}, "2026-12-03": {"avg_net_pct": -0.1, "be_cnt": 2, "closed_cnt": 1, "loss_cnt": 2, "total": 6, "total_pnl": -5800, "win_cnt": 1}, "2026-12-04": {"avg_net_pct": -1.35, "be_cnt": 0, "closed_cnt": 0, "loss_cnt": 2, "total": 2, "total_pnl": -27100, "win_cnt": 0}, "2026-12-07": {"avg_net_pct": 0.0, "be_cnt": 0, "closed_cnt": 0, "loss_cnt": 0, "total": 0, "total_pnl": 0, "win_cnt": 0}};
+    const DAYBOT_CAL_DATA = {"2026-11-11": {"avg_net_pct": 0.68, "be_cnt": 0, "closed_cnt": 9, "loss_cnt": 5, "total": 20, "total_pnl": 135000, "win_cnt": 6}, "2026-11-12": {"avg_net_pct": -0.82, "be_cnt": 0, "closed_cnt": 1, "loss_cnt": 14, "total": 17, "total_pnl": -140000, "win_cnt": 2}, "2026-11-13": {"avg_net_pct": -1.37, "be_cnt": 0, "closed_cnt": 2, "loss_cnt": 21, "total": 23, "total_pnl": -315000, "win_cnt": 0}, "2026-11-26": {"avg_net_pct": -0.75, "be_cnt": 0, "closed_cnt": 4, "loss_cnt": 4, "total": 8, "total_pnl": -60000, "win_cnt": 0}, "2026-11-27": {"avg_net_pct": 0.1, "be_cnt": 0, "closed_cnt": 0, "loss_cnt": 3, "total": 5, "total_pnl": 5000, "win_cnt": 2}, "2026-11-30": {"avg_net_pct": 0.14, "be_cnt": 0, "closed_cnt": 6, "loss_cnt": 4, "total": 12, "total_pnl": 17000, "win_cnt": 2}, "2026-12-01": {"avg_net_pct": -0.9, "be_cnt": 0, "closed_cnt": 3, "loss_cnt": 6, "total": 9, "total_pnl": -80800, "win_cnt": 0}, "2026-12-02": {"avg_net_pct": 0.0, "be_cnt": 1, "closed_cnt": 0, "loss_cnt": 0, "total": 1, "total_pnl": 0, "win_cnt": 0}, "2026-12-03": {"avg_net_pct": -0.1, "be_cnt": 2, "closed_cnt": 1, "loss_cnt": 2, "total": 6, "total_pnl": -5800, "win_cnt": 1}, "2026-12-04": {"avg_net_pct": -1.35, "be_cnt": 0, "closed_cnt": 0, "loss_cnt": 2, "total": 2, "total_pnl": -27100, "win_cnt": 0}, "2026-12-07": {"avg_net_pct": 0.0, "be_cnt": 0, "closed_cnt": 0, "loss_cnt": 0, "total": 0, "total_pnl": 0, "win_cnt": 0}};
     const _calKeys = Object.keys(CAL_DATA).sort();
     const _initDate = _calKeys.length ? _calKeys[_calKeys.length - 1] : new Date().toISOString().slice(0, 10);
     let calYear = Number(_initDate.slice(0, 4));
@@ -201,9 +205,21 @@
       document.getElementById('cal-grid').innerHTML = html;
     }
 
+    const _dayKeys = Object.keys(DAYBOT_CAL_DATA).sort();
+    const _dayInitDate = _dayKeys.length ? _dayKeys[_dayKeys.length - 1] : new Date().toISOString().slice(0, 10);
+    let dayCalYear = Number(_dayInitDate.slice(0, 4));
+    let dayCalMonth = Number(_dayInitDate.slice(5, 7));
+
+    function shiftDaybotCalMonth(delta) {
+      dayCalMonth += delta;
+      if (dayCalMonth < 1) { dayCalMonth = 12; dayCalYear -= 1; }
+      if (dayCalMonth > 12) { dayCalMonth = 1; dayCalYear += 1; }
+      renderDaybotCalendar();
+    }
+
     function renderDaybotCalendar() {
-      const y = 2026, m = 12;
-      const prefix = '2026-12-';
+      document.getElementById('daybot-cal-month-lbl').textContent = `${dayCalYear}년 ${dayCalMonth}월`;
+      const prefix = `${dayCalYear}-${String(dayCalMonth).padStart(2, '0')}-`;
       let recDays = 0, tradedDays = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0, bes = 0;
       Object.entries(DAYBOT_CAL_DATA).forEach(([dt, v]) => {
         if (!dt.startsWith(prefix)) return;
@@ -222,15 +238,15 @@
       const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
       const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
       document.getElementById('daybot-cal-kpis').innerHTML = `
-        <div class="cal-kpi"><div class="k">12월 결산 / 전적</div><div class="v">${recDays}일 · ${wins}승${losses}패</div></div>
+        <div class="cal-kpi"><div class="k">월간 결산 / 전적</div><div class="v">${recDays}일 · ${wins}승${losses}패</div></div>
         <div class="cal-kpi"><div class="k">매매일 평균 수익률</div><div class="v ${avgCls}">${avgPct > 0 ? '+' : ''}${avgPct.toFixed(2)}%</div></div>
-        <div class="cal-kpi"><div class="k">12월 합산 손익</div><div class="v ${pnlCls}">${sumPnl > 0 ? '+' : ''}${sumPnl.toLocaleString('ko-KR')}원</div></div>
+        <div class="cal-kpi"><div class="k">월간 합산 손익</div><div class="v ${pnlCls}">${sumPnl > 0 ? '+' : ''}${sumPnl.toLocaleString('ko-KR')}원</div></div>
       `;
 
       const dows = ['일','월','화','수','목','금','토'];
       let html = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
-      const firstDow = new Date(y, m - 1, 1).getDay();
-      const lastDay = new Date(y, m, 0).getDate();
+      const firstDow = new Date(dayCalYear, dayCalMonth - 1, 1).getDay();
+      const lastDay = new Date(dayCalYear, dayCalMonth, 0).getDate();
       for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
       for (let day = 1; day <= lastDay; day++) {
         const key = `${prefix}${String(day).padStart(2, '0')}`;
