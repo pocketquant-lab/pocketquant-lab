@@ -313,7 +313,77 @@ footer.site-footer {
 """
 
 
-def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None) -> str:
+
+def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = ""):
+    """Generate a crisp 1200x630 PNG OpenGraph thumbnail for Threads/Kakao/Google."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), "#0f172a")
+    draw = ImageDraw.Draw(img)
+
+    # Subtle vertical dark gradient
+    for y in range(H):
+        r = int(15 + (30 - 15) * (y / H))
+        g = int(23 + (41 - 23) * (y / H))
+        b = int(42 + (59 - 42) * (y / H))
+        draw.line([(0, y), (W, y)], fill=(r, g, b))
+
+    # Decorative accent glow bar on left & subtle grid line
+    draw.rectangle([(0, 0), (14, H)], fill="#2563eb")
+    draw.rectangle([(72, 515), (W - 72, 517)], fill="#334155")
+
+    font_file = os.path.join(ROOT, "fonts", "NanumGothicBold.ttf")
+    f_cat = ImageFont.truetype(font_file, 26)
+    f_title = ImageFont.truetype(font_file, 52)
+    f_sub = ImageFont.truetype(font_file, 26)
+    f_brand = ImageFont.truetype(font_file, 30)
+
+    # Category pill
+    pill_txt = cat_label or "PocketQuant"
+    bbox = draw.textbbox((0, 0), pill_txt, font=f_cat)
+    pw = (bbox[2] - bbox[0]) + 40
+    draw.rounded_rectangle([(72, 72), (72 + pw, 122)], radius=25, fill="#1d4ed8")
+    draw.text((92, 83), pill_txt, fill="#ffffff", font=f_cat)
+
+    # Word-wrap Korean/English title cleanly up to 3 lines
+    max_w = W - 150
+    words = title.split(" ")
+    lines = []
+    cur = ""
+    for w in words:
+        cand = (cur + " " + w).strip()
+        if draw.textlength(cand, font=f_title) <= max_w:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    lines = lines[:3]
+
+    y_pos = 165 if len(lines) >= 3 else 190
+    for ln in lines:
+        draw.text((72, y_pos), ln, fill="#f8fafc", font=f_title)
+        y_pos += 76
+
+    if subtitle:
+        draw.text((72, 445), subtitle[:54], fill="#94a3b8", font=f_sub)
+
+    # Footer brand + domain
+    draw.text((72, 545), "PocketQuant  |  포켓퀀트", fill="#e2e8f0", font=f_brand)
+    dom_txt = SITE["base_url"].replace("https://", "")
+    dw = draw.textlength(dom_txt, font=f_brand)
+    draw.text((W - 72 - dw, 545), dom_txt, fill="#60a5fa", font=f_brand)
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    img.save(out_path, "PNG", optimize=True)
+    return True
+
+def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None, og_image: str = "") -> str:
     ads_head = ""
     if SITE["adsense_client"]:
         ads_head = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={SITE["adsense_client"]}" crossorigin="anonymous"></script>'
@@ -336,7 +406,9 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
   <meta property="og:title" content="{html.escape(title)}" />
   <meta property="og:description" content="{html.escape(description)}" />
   <meta property="og:url" content="{html.escape(canonical)}" />
-  <meta name="twitter:card" content="summary" />
+  {f'<meta property="og:image" content="{html.escape(og_image)}" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />' if og_image else ''}
+  <meta name="twitter:card" content="summary_large_image" />
+  {f'<meta name="twitter:image" content="{html.escape(og_image)}" />' if og_image else ''}
   <link rel="stylesheet" href="/style.css" />
   {ads_head}
   {ld_scripts}
@@ -470,8 +542,11 @@ def build():
                     for q, a in p["faqs"]
                 ],
             })
+        og_rel = f"images/og-{p['slug']}.png"
+        og_ok = generate_og_png(os.path.join(DIST_DIR, og_rel), p["title"], cat_info["label"], f"{p['date']} · AI 자동화 데이터 실험실")
+        og_url = f"{SITE['base_url']}/{og_rel}" if og_ok else ""
         write_file(f"posts/{p['slug']}/index.html", layout_html(
-            f"{p['title']} | {SITE['name']}", p["description"], article_html, canon, ld
+            f"{p['title']} | {SITE['name']}", p["description"], article_html, canon, ld, og_image=og_url
         ))
 
     cards_html = []
@@ -519,9 +594,12 @@ def build():
         "url": SITE["base_url"],
         "description": SITE["description"],
     }]
+    home_og_rel = "images/og-home.png"
+    home_og_ok = generate_og_png(os.path.join(DIST_DIR, home_og_rel), f"{SITE['name']} ({SITE['name_ko']})", "AI 자동화 · 퀀트 실험실", SITE["tagline"])
+    home_og_url = f"{SITE['base_url']}/{home_og_rel}" if home_og_ok else ""
     write_file("index.html", layout_html(
         f"{SITE['name']} ({SITE['name_ko']}) — {SITE['tagline']}",
-        SITE["description"], home_body, f"{SITE['base_url']}/", home_ld
+        SITE["description"], home_body, f"{SITE['base_url']}/", home_ld, og_image=home_og_url
     ))
 
     static_pages = {
