@@ -6,17 +6,17 @@
   <title>토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이 | PocketQuant</title>
   <meta name="description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
   <meta name="author" content="PocketQuant" />
-  <link rel="canonical" href="https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/" />
-  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pquant.workers.dev/rss.xml" />
+  <link rel="canonical" href="https://pocketquantlab.com/posts/toss-conditional-order-guide/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquantlab.com/rss.xml" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PocketQuant" />
   <meta property="og:title" content="토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이 | PocketQuant" />
   <meta property="og:description" content="토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다." />
-  <meta property="og:url" content="https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/" />
+  <meta property="og:url" content="https://pocketquantlab.com/posts/toss-conditional-order-guide/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/style.css" />
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이", "description": "토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pquant.workers.dev/posts/toss-conditional-order-guide/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이", "description": "토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/toss-conditional-order-guide/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "토스증권 국내주식 조건주문은 프리마켓이나 애프터마켓(NXT)에서도 체결되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 국내주식 조건주문은 등록 자체는 장 마감 후에도 미리 할 수 있지만, 실제 가격 감시와 주문 발동은 KRX 정규장(09:00~15:30) 시간대에만 작동합니다."}}, {"@type": "Question", "name": "OCO 손절 지정가를 감시가보다 5호가 낮게 적으면 정말 5호가 싸게 손해 보고 팔리나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. KRX 거래소 체결 원칙상 매수 호가가 내 지정가보다 높으면 최우선 매수 호가(현재 시장가 수준)로 체결됩니다. 감시가보다 낮게 적는 건 급락 시 호가가 비어 미체결되는 상황을 막는 안전장치입니다."}}, {"@type": "Question", "name": "전날 밤에 +1.7%와 +6.0% 익절 조건주문을 미리 걸어두면 다음 날 9시에 자동으로 팔리나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. KRX 정규장이 시작된 뒤 주가가 설정한 감시가에 도달하면 토스증권 서버가 지정가 매도 주문을 자동으로 접수합니다."}}]}</script>
 
 </head>

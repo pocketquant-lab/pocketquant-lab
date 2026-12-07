@@ -17,8 +17,8 @@ SITE = {
     "tagline": "AI로 용돈벌기 · 직장인 자동화 데이터 실험실",
     "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.",
     "author": "PocketQuant",
-    "base_url": os.getenv("SITE_URL", "https://pocketquant-lab.pquant.workers.dev").rstrip("/"),
-    "email": "contact@pocketquant.kr",
+    "base_url": os.getenv("SITE_URL", "https://pocketquantlab.com").rstrip("/"),
+    "email": "contact@pocketquantlab.com",
     "adsense_client": os.getenv("ADSENSE_CLIENT", ""),
     "lang": "ko",
 }
