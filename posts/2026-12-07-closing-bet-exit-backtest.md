@@ -1,5 +1,5 @@
 ---
-title: "종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)"
+title: "[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)"
 slug: "closing-bet-exit-backtest"
 date: "2026-12-07"
 category: "backtest"

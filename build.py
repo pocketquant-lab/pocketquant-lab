@@ -299,6 +299,51 @@ th { background: var(--bg-soft); font-weight: 700; color: var(--text); }
   background: #fefce8; border: 1px solid #fde047; font-size: 13px; color: #713f12;
 }
 .ad-slot { margin: 24px 0; text-align: center; min-height: 0; }
+
+.cal-section {
+  margin: 12px 0 44px; padding: 22px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: #fff;
+}
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.cal-head h2 { margin: 0; font-size: 18px; color: var(--text); }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav button {
+  padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--text); font-weight: 700; cursor: pointer;
+}
+.cal-nav button:hover { background: var(--accent-soft); border-color: var(--accent); }
+.cal-month-lbl { font-size: 15px; font-weight: 800; min-width: 96px; text-align: center; }
+.cal-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.cal-kpi { padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border); text-align: center; }
+.cal-kpi .k { font-size: 11.5px; color: var(--text-3); }
+.cal-kpi .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+.cal-kpi .v.pos { color: #dc2626; }
+.cal-kpi .v.neg { color: #2563eb; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal-dow { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-3); padding: 4px 0; }
+.cal-dow.sun { color: #ef4444; }
+.cal-dow.sat { color: #3b82f6; }
+.cal-cell {
+  min-height: 68px; padding: 6px 5px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-soft); display: flex; flex-direction: column; justify-content: space-between;
+}
+.cal-cell.empty { background: transparent; border-color: transparent; }
+.cal-cell.pos { background: #fef2f2; border-color: #fecaca; }
+.cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; }
+.cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+.cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+.cal-cell.pos .cal-pct { color: #dc2626; }
+.cal-cell.neg .cal-pct { color: #2563eb; }
+.cal-sub { font-size: 10px; color: var(--text-3); line-height: 1.25; }
+.cal-note { margin-top: 10px; font-size: 11.5px; color: var(--text-3); }
+@media (max-width: 640px) {
+  .cal-section { padding: 14px 10px; }
+  .cal-cell { min-height: 54px; padding: 4px 3px; }
+  .cal-pct { font-size: 10.5px; }
+  .cal-sub { font-size: 9px; }
+  .cal-kpi .v { font-size: 13px; }
+}
+
 footer.site-footer {
   border-top: 1px solid var(--border); background: var(--bg-soft);
   padding: 28px 0; margin-top: 40px; font-size: 13px; color: var(--text-3);
@@ -568,6 +613,92 @@ def build():
         cnt = sum(1 for p in posts if p["category"] == ck)
         cat_btns += f'<button class="cat-btn" onclick="filterCat(\'{ck}\',this)">{cv["label"]} ({cnt})</button>'
 
+    cal_path = os.path.join(ROOT, "calendar_data.json")
+    cal_data = {}
+    if os.path.exists(cal_path):
+        try:
+            with open(cal_path, encoding="utf-8") as cf:
+                cal_data = json.load(cf) or {}
+        except Exception:
+            cal_data = {}
+    cal_json = json.dumps(cal_data, ensure_ascii=False)
+
+    cal_html = f"""
+    <section class="cal-section" id="pnl-calendar">
+      <div class="cal-head">
+        <h2>월별 수익률 기록 달력</h2>
+        <div class="cal-nav">
+          <button onclick="shiftCalMonth(-1)">&lt;</button>
+          <span class="cal-month-lbl" id="cal-month-lbl">-</span>
+          <button onclick="shiftCalMonth(1)">&gt;</button>
+        </div>
+      </div>
+      <div class="cal-kpis" id="cal-kpis"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 투자 권유 아님)</div>
+    </section>
+    <script>
+    const CAL_DATA = {cal_json};
+    const _calKeys = Object.keys(CAL_DATA).sort();
+    const _initDate = _calKeys.length ? _calKeys[_calKeys.length - 1] : new Date().toISOString().slice(0, 10);
+    let calYear = Number(_initDate.slice(0, 4));
+    let calMonth = Number(_initDate.slice(5, 7));
+
+    function shiftCalMonth(delta) {{
+      calMonth += delta;
+      if (calMonth < 1) {{ calMonth = 12; calYear -= 1; }}
+      if (calMonth > 12) {{ calMonth = 1; calYear += 1; }}
+      renderCalendar();
+    }}
+
+    function renderCalendar() {{
+      document.getElementById('cal-month-lbl').textContent = `${{calYear}}년 ${{calMonth}}월`;
+      const prefix = `${{calYear}}-${{String(calMonth).padStart(2, '0')}}-`;
+      let days = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0;
+      Object.entries(CAL_DATA).forEach(([dt, v]) => {{
+        if (!dt.startsWith(prefix)) return;
+        days += 1;
+        sumPct += Number(v.avg_net_pct || 0);
+        sumPnl += Number(v.top2_pnl || 0);
+        wins += Number(v.win_cnt || 0);
+        losses += Number(v.loss_cnt || 0);
+      }});
+      const avgPct = days ? (sumPct / days) : 0;
+      const totCnt = wins + losses;
+      const wr = totCnt ? ((wins / totCnt) * 100).toFixed(1) : '0.0';
+      document.getElementById('cal-kpis').innerHTML = `
+        <div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">${{days}}일 · ${{wr}}%</div></div>
+        <div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v ${{avgPct >= 0 ? 'pos' : 'neg'}}">${{avgPct >= 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
+        <div class="cal-kpi"><div class="k">상위2종목 월간 손익</div><div class="v ${{sumPnl >= 0 ? 'pos' : 'neg'}}">${{sumPnl >= 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+      `;
+
+      const dows = ['일','월','화','수','목','금','토'];
+      let html = dows.map((d, i) => `<div class="cal-dow ${{i===0?'sun':i===6?'sat':''}}">${{d}}</div>`).join('');
+      const firstDow = new Date(calYear, calMonth - 1, 1).getDay();
+      const lastDay = new Date(calYear, calMonth, 0).getDate();
+      for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+      for (let day = 1; day <= lastDay; day++) {{
+        const key = `${{prefix}}${{String(day).padStart(2, '0')}}`;
+        const rec = CAL_DATA[key];
+        if (!rec) {{
+          html += `<div class="cal-cell"><div class="cal-day">${{day}}</div></div>`;
+        }} else {{
+          const isPos = rec.top2_pnl >= 0 && rec.avg_net_pct >= 0 ? true : (rec.top2_pnl >= 0);
+          const pctStr = `${{rec.avg_net_pct >= 0 ? '+' : ''}}${{Number(rec.avg_net_pct).toFixed(2)}}%`;
+          const pnlK = `${{rec.top2_pnl >= 0 ? '+' : ''}}${{Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}}k`;
+          html += `<div class="cal-cell ${{isPos ? 'pos' : 'neg'}}">
+            <div class="cal-day">${{day}}</div>
+            <div class="cal-pct">${{pctStr}}</div>
+            <div class="cal-sub">${{pnlK}} · ${{rec.win_cnt}}승${{rec.loss_cnt}}패</div>
+          </div>`;
+        }}
+      }}
+      document.getElementById('cal-grid').innerHTML = html;
+    }}
+    renderCalendar();
+    </script>
+    """
+
     home_body = f"""
     <section class="hero">
       <h1>{html.escape(SITE['name'])} ({html.escape(SITE['name_ko'])})</h1>
@@ -577,6 +708,7 @@ def build():
     <section class="post-grid" id="post-grid">
       {''.join(cards_html)}
     </section>
+    {cal_html}
     <script>
     function filterCat(cat, btn) {{
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));

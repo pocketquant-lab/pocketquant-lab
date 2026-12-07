@@ -49,7 +49,7 @@
             <span>2026-12-07</span>
             <span>· 약 5분</span>
           </div>
-          <h2>토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이</h2>
+          <h2>[2026.12.07] 토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이</h2>
           <p>토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 방법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.</p>
         </a>
         <a class="post-card" data-cat="backtest" href="/posts/stop-loss-15-vs-30-backtest/">
@@ -58,7 +58,7 @@
             <span>2026-12-07</span>
             <span>· 약 6분</span>
           </div>
-          <h2>종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)</h2>
+          <h2>[2026.12.07] 종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)</h2>
           <p>국내 주식 종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률과 손절 횟수를 비교 검증했습니다.</p>
         </a>
         <a class="post-card" data-cat="backtest" href="/posts/closing-bet-exit-backtest/">
@@ -67,10 +67,85 @@
             <span>2026-12-07</span>
             <span>· 약 6분</span>
           </div>
-          <h2>종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</h2>
+          <h2>[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</h2>
           <p>국내 주식 종가베팅 43건(세금·수수료 0.23% 반영)의 익일 1분봉 데이터로 +1.5%/+3%, 3분할, +1.7%/+6%와 11시 타임아웃 청산의 수익 차이를 직접 비교해 봤습니다.</p>
         </a>
     </section>
+    
+    <section class="cal-section" id="pnl-calendar">
+      <div class="cal-head">
+        <h2>월별 수익률 기록 달력</h2>
+        <div class="cal-nav">
+          <button onclick="shiftCalMonth(-1)">&lt;</button>
+          <span class="cal-month-lbl" id="cal-month-lbl">-</span>
+          <button onclick="shiftCalMonth(1)">&gt;</button>
+        </div>
+      </div>
+      <div class="cal-kpis" id="cal-kpis"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 손익 기준 · 투자 권유 아님)</div>
+    </section>
+    <script>
+    const CAL_DATA = {"2026-12-01": {"avg_net_pct": 4.97, "loss_cnt": 0, "top2_pnl": 28909, "total": 3, "win_cnt": 3}, "2026-12-02": {"avg_net_pct": 1.7, "loss_cnt": 1, "top2_pnl": 31701, "total": 10, "win_cnt": 9}, "2026-12-03": {"avg_net_pct": -1.33, "loss_cnt": 4, "top2_pnl": 1319, "total": 5, "win_cnt": 1}, "2026-12-04": {"avg_net_pct": 0.33, "loss_cnt": 5, "top2_pnl": 18718, "total": 21, "win_cnt": 16}, "2026-12-07": {"avg_net_pct": 2.4, "loss_cnt": 0, "top2_pnl": 39665, "total": 3, "win_cnt": 3}};
+    const _calKeys = Object.keys(CAL_DATA).sort();
+    const _initDate = _calKeys.length ? _calKeys[_calKeys.length - 1] : new Date().toISOString().slice(0, 10);
+    let calYear = Number(_initDate.slice(0, 4));
+    let calMonth = Number(_initDate.slice(5, 7));
+
+    function shiftCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+      if (calMonth > 12) { calMonth = 1; calYear += 1; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-lbl').textContent = `${calYear}년 ${calMonth}월`;
+      const prefix = `${calYear}-${String(calMonth).padStart(2, '0')}-`;
+      let days = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0;
+      Object.entries(CAL_DATA).forEach(([dt, v]) => {
+        if (!dt.startsWith(prefix)) return;
+        days += 1;
+        sumPct += Number(v.avg_net_pct || 0);
+        sumPnl += Number(v.top2_pnl || 0);
+        wins += Number(v.win_cnt || 0);
+        losses += Number(v.loss_cnt || 0);
+      });
+      const avgPct = days ? (sumPct / days) : 0;
+      const totCnt = wins + losses;
+      const wr = totCnt ? ((wins / totCnt) * 100).toFixed(1) : '0.0';
+      document.getElementById('cal-kpis').innerHTML = `
+        <div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">${days}일 · ${wr}%</div></div>
+        <div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v ${avgPct >= 0 ? 'pos' : 'neg'}">${avgPct >= 0 ? '+' : ''}${avgPct.toFixed(2)}%</div></div>
+        <div class="cal-kpi"><div class="k">상위2종목 월간 손익</div><div class="v ${sumPnl >= 0 ? 'pos' : 'neg'}">${sumPnl >= 0 ? '+' : ''}${sumPnl.toLocaleString('ko-KR')}원</div></div>
+      `;
+
+      const dows = ['일','월','화','수','목','금','토'];
+      let html = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+      const firstDow = new Date(calYear, calMonth - 1, 1).getDay();
+      const lastDay = new Date(calYear, calMonth, 0).getDate();
+      for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+      for (let day = 1; day <= lastDay; day++) {
+        const key = `${prefix}${String(day).padStart(2, '0')}`;
+        const rec = CAL_DATA[key];
+        if (!rec) {
+          html += `<div class="cal-cell"><div class="cal-day">${day}</div></div>`;
+        } else {
+          const isPos = rec.top2_pnl >= 0 && rec.avg_net_pct >= 0 ? true : (rec.top2_pnl >= 0);
+          const pctStr = `${rec.avg_net_pct >= 0 ? '+' : ''}${Number(rec.avg_net_pct).toFixed(2)}%`;
+          const pnlK = `${rec.top2_pnl >= 0 ? '+' : ''}${Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}k`;
+          html += `<div class="cal-cell ${isPos ? 'pos' : 'neg'}">
+            <div class="cal-day">${day}</div>
+            <div class="cal-pct">${pctStr}</div>
+            <div class="cal-sub">${pnlK} · ${rec.win_cnt}승${rec.loss_cnt}패</div>
+          </div>`;
+        }
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+    renderCalendar();
+    </script>
+    
     <script>
     function filterCat(cat, btn) {
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
