@@ -683,7 +683,7 @@ def build():
         if (!rec) {{
           html += `<div class="cal-cell"><div class="cal-day">${{day}}</div></div>`;
         }} else {{
-          const isPos = rec.top2_pnl >= 0 && rec.avg_net_pct >= 0 ? true : (rec.top2_pnl >= 0);
+          const isPos = Number(rec.avg_net_pct || 0) >= 0;
           const pctStr = `${{rec.avg_net_pct >= 0 ? '+' : ''}}${{Number(rec.avg_net_pct).toFixed(2)}}%`;
           const pnlK = `${{rec.top2_pnl >= 0 ? '+' : ''}}${{Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}}k`;
           html += `<div class="cal-cell ${{isPos ? 'pos' : 'neg'}}">
