@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증) | PocketQuant</title>
+  <meta name="description" content="종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다." />
+  <meta name="author" content="PocketQuant" />
+  <link rel="canonical" href="https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pages.dev/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PocketQuant" />
+  <meta property="og:title" content="종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증) | PocketQuant" />
+  <meta property="og:description" content="종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다." />
+  <meta property="og:url" content="https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="/style.css" />
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)", "description": "종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquant-lab.pages.dev/posts/stop-loss-15-vs-30-backtest/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "장중 단타와 종가베팅의 손절선을 다르게 잡아야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 장중 단타는 실시간 수급을 보고 진입하므로 -1.5% 내외의 짧은 손절이 유리하지만, 종가베팅은 밤사이 변동성과 시초가 휩소를 견뎌야 하므로 -2.5% ~ -3.0%의 여유 폭이 백테스트상 훨씬 유리했습니다."}}, {"@type": "Question", "name": "09:03에 손절선을 자동으로 거는 좋은 방법이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "증권사 공식 조건주문(SINGLE 시장가)을 09:03에 자동 등록해 두면, 개장 3분 휩소는 피하면서도 이후에는 증권사 서버가 직접 감시해 안정적으로 리스크를 통제할 수 있습니다."}}]}</script>
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/about/">소개</a>
+        <a href="/disclaimer/">면책고지</a>
+        <a href="/contact/">문의</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+        <article class="post">
+          <div class="post-meta">
+            <span class="cat-pill">🧪 투자 규칙 백테스트</span>
+            <span>2026-12-07</span>
+            <span>·</span>
+            <span>작성: PocketQuant</span>
+            <span>·</span>
+            <span>약 4분 읽기</span>
+          </div>
+          <h1>종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)</h1>
+          <div class="article-summary"><strong>📌 핵심 요약:</strong> 장중 단타와 달리 종가베팅에서는 -1.5% 손절이 장 초반 흔들기(휩소)에 과도하게 털리며, -3.0% 손절을 개장 3분 뒤인 09:03부터 적용했을 때 수익(+61만 원대)·승률(83.7%)·손익비(PF 5.16)가 모두 최적이었습니다.</div>
+          <div class="toc-box"><strong>📑 목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">&quot;손절은 짧을수록 안전하다&quot;는 말, 종가베팅에도 맞을까?</a></li><li style="margin-left:0px"><a href="#sec-2">1. 손절폭별 백테스트 비교 (43건, 건당 100만 원)</a></li><li style="margin-left:0px"><a href="#sec-3">2. 개장 직후 `-3.0%`를 깨면 반등할까? (09:03 vs 09:05 vs 09:15)</a></li><li style="margin-left:0px"><a href="#sec-4">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <div class="ad-slot" data-slot="post-top"></div>
+          <h2 id="sec-1">&quot;손절은 짧을수록 안전하다&quot;는 말, 종가베팅에도 맞을까?</h2>
+<p>단타 매매에서는 보통 <code>-1.5%</code> 내외의 짧은 손절선이 교과서로 통합니다. 하지만 <strong>전날 종가에 매수해 다음날 시초가를 맞는 종가베팅</strong>에도 똑같이 <code>-1.5%</code> 손절을 적용하면 어떻게 될까요?</p>
+<p>실제 최근 종가베팅 43건의 익일 1분봉 데이터에 <code>2분할(+1.7% / +6.0%, 11시 잔량컷)</code>을 고정하고, <strong>손절폭만 <code>-1.0%</code>부터 <code>-3.5%</code>까지</strong> 바꿔가며 비교해 보았습니다.</p>
+<h2 id="sec-2">1. 손절폭별 백테스트 비교 (43건, 건당 100만 원)</h2>
+<div class="table-wrap"><table><thead><tr><th>손절선 (SL)</th><th>누적 순손익 (<code>09:00~</code>)</th><th>누적 순손익 (<code>09:15~</code>)</th><th>손절 횟수</th><th>승률</th></tr></thead><tbody><tr><td><code>-1.0%</code></td><td>+446,337원</td><td>+445,313원</td><td>12~14건</td><td>67~72%</td></tr><tr><td><code>-1.5%</code></td><td>+483,610원</td><td>+512,567원</td><td>9~11건</td><td>74~79%</td></tr><tr><td><code>-2.0%</code></td><td>+494,043원</td><td>+523,752원</td><td>7~9건</td><td>79~81%</td></tr><tr><td><code>-2.5%</code></td><td>+558,412원</td><td>+537,969원</td><td>5건</td><td>81.4%</td></tr><tr><td><strong><code>-3.0%</code></strong></td><td><strong>+592,174원</strong></td><td><strong>+575,447원</strong></td><td><strong>단 3건</strong></td><td><strong>83.7%</strong></td></tr><tr><td><code>-3.5%</code></td><td>+577,206원</td><td>+565,468원</td><td>3건</td><td>83.7%</td></tr></tbody></table></div>
+<p>결과는 명확했습니다.</p>
+<ul><li><code>-1.5%</code> 손절은 43건 중 <strong>9~11번이나 손절</strong>이 터지며, 장 초반 <code>-2.0%~-2.5%</code> 잠깐 눌렸다 오후에 <code>+3~4%</code>까지 반등하는 종목들을 대부분 털려버렸습니다.</li><li>반면 <strong><code>-3.0%</code>에서는 손절 횟수가 단 3건으로 급감</strong>했고, <code>-3.5%</code>부터는 반대로 진짜 하락 종목의 손실 폭만 커져 수익이 줄어들었습니다.</li></ul>
+<h2 id="sec-3">2. 개장 직후 <code>-3.0%</code>를 깨면 반등할까? (09:03 vs 09:05 vs 09:15)</h2>
+<p>그렇다면 <em>&quot;시초가에 잠깐 <code>-3%</code> 떨어졌다가 반등하면 억울하지 않을까?&quot;</em>라는 의문이 남습니다. 실제로 43건 중 1차 익절 전에 <code>-3.0%</code>를 터치한 3종목의 이후 흐름을 전수 확인해 보니, <strong>본전까지 회복한 종목은 0건</strong>이었습니다.</p>
+<p>오히려 개장 유예시간을 길게 잡을수록 최악의 손실(MDD)만 커졌습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>손절 시작 시각 (<code>-3.0%</code>)</th><th>누적 순손익</th><th>건당 평균</th><th>승률</th><th>최악 손실(MDD)</th></tr></thead><tbody><tr><td><code>09:00</code></td><td>+611,922원</td><td>+1.42%</td><td>83.7%</td><td>-3.22%</td></tr><tr><td><strong><code>09:03</code></strong></td><td><strong>+610,425원</strong></td><td><strong>+1.42%</strong></td><td><strong>83.7%</strong></td><td><strong>-3.22%</strong></td></tr><tr><td><code>09:05</code></td><td>+587,719원</td><td>+1.37%</td><td>81.4%</td><td>-3.64%</td></tr><tr><td><code>09:15</code></td><td>+551,874원</td><td>+1.28%</td><td>79.1%</td><td>-4.90%</td></tr></tbody></table></div>
+<ul><li><strong>장 초반 정상 눌림은 <code>-2.5%</code> 안쪽에서 방어</strong>되는 경우가 대부분이었고,</li><li><strong><code>-3.0%</code> 이탈은 밤사이 악재나 투매 신호</strong>일 확률이 높아 <code>09:15</code>까지 버티면 <code>-5%~-8%</code>까지 손실이 커졌습니다.</li><li>따라서 동시호가 정리 구간인 <strong>딱 3분(<code>09:00~09:02</code>)만 유예하고 <code>09:03</code>부터 <code>-3.0%</code> 손절을 가동</strong>하는 것이 흔들기 회피와 폭락 방어의 최적 균형점이었습니다.</li></ul>
+<h2 id="sec-4">자주 묻는 질문 (FAQ)</h2>
+<div class="faq-item"><div class="faq-q">Q. 장중 단타와 종가베팅의 손절선을 다르게 잡아야 하나요?</div><div class="faq-a">네. 장중 단타는 실시간 수급을 보고 진입하므로 -1.5% 내외의 짧은 손절이 유리하지만, 종가베팅은 밤사이 변동성과 시초가 휩소를 견뎌야 하므로 -2.5% ~ -3.0%의 여유 폭이 백테스트상 훨씬 유리했습니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 09:03에 손절선을 자동으로 거는 좋은 방법이 있나요?</div><div class="faq-a">증권사 공식 조건주문(SINGLE 시장가)을 09:03에 자동 등록해 두면, 개장 3분 휩소는 피하면서도 이후에는 증권사 서버가 직접 감시해 안정적으로 리스크를 통제할 수 있습니다.</div></div>
+          <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="disclaimer-box"><strong>⚠️ 투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
+        </article>
+        
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© 2026 PocketQuant (포켓퀀트). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>

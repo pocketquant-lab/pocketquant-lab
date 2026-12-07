@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketQuant (포켓퀀트) — AI로 용돈벌기 · 직장인 자동화 데이터 실험실</title>
+  <meta name="description" content="AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다." />
+  <meta name="author" content="PocketQuant" />
+  <link rel="canonical" href="https://pocketquant-lab.pages.dev/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquant-lab.pages.dev/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PocketQuant" />
+  <meta property="og:title" content="PocketQuant (포켓퀀트) — AI로 용돈벌기 · 직장인 자동화 데이터 실험실" />
+  <meta property="og:description" content="AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다." />
+  <meta property="og:url" content="https://pocketquant-lab.pages.dev/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="/style.css" />
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PocketQuant (포켓퀀트)", "url": "https://pocketquant-lab.pages.dev", "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다."}</script>
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/about/">소개</a>
+        <a href="/disclaimer/">면책고지</a>
+        <a href="/contact/">문의</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+    <section class="hero">
+      <h1>PocketQuant (포켓퀀트)</h1>
+      <p>AI로 용돈벌기 · 직장인 자동화 데이터 실험실 — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
+    </section>
+    <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (3)</button><button class="cat-btn" onclick="filterCat('backtest',this)">🧪 투자 규칙 백테스트 (2)</button><button class="cat-btn" onclick="filterCat('review',this)">📊 AI 봇 실전 복기 (0)</button><button class="cat-btn" onclick="filterCat('automation',this)">🤖 AI 자동화 노트 (1)</button></div>
+    <section class="post-grid" id="post-grid">
+      
+        <a class="post-card" data-cat="automation" href="/posts/toss-conditional-order-guide/">
+          <div class="post-meta">
+            <span class="cat-pill">🤖 AI 자동화 노트</span>
+            <span>2026-12-07</span>
+            <span>· 약 4분</span>
+          </div>
+          <h2>토스증권 조건주문 완벽 정리: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 활용법</h2>
+          <p>토스증권 조건주문(SINGLE, OCO)의 차이점과 장 마감 후 미리 익절·손절을 걸어두는 실전 활용법, 지정가 손절 시 미체결을 막는 호가 설정 팁을 정리했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/stop-loss-15-vs-30-backtest/">
+          <div class="post-meta">
+            <span class="cat-pill">🧪 투자 규칙 백테스트</span>
+            <span>2026-12-07</span>
+            <span>· 약 4분</span>
+          </div>
+          <h2>종가베팅 손절선 -1.5% vs -3.0%, 좁은 손절이 오히려 손해를 부른 이유 (09:03 규칙 검증)</h2>
+          <p>종가베팅 43건 1분봉 데이터로 손절폭(-1.0% ~ -3.5%)과 개장 초반 유예시간(09:00 ~ 09:15)별 수익률·손절횟수·MDD를 비교 분석했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/closing-bet-exit-backtest/">
+          <div class="post-meta">
+            <span class="cat-pill">🧪 투자 규칙 백테스트</span>
+            <span>2026-12-07</span>
+            <span>· 약 5분</span>
+          </div>
+          <h2>종가베팅 익절선 +3% vs +6% vs 3분할, 43건 1분봉 백테스트 비교 (11시 타임아웃 효과)</h2>
+          <p>국내 주식 종가베팅 43건의 실제 익일 1분봉 데이터로 2분할(+1.5%/+3%), 2분할(+1.7%/+6%), 3분할, 11시 타임아웃 청산의 세후 순수익을 비교 검증했습니다.</p>
+        </a>
+    </section>
+    <script>
+    function filterCat(cat, btn) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.post-card').forEach(el => {
+        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? 'block' : 'none';
+      });
+    }
+    </script>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© 2026 PocketQuant (포켓퀀트). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>

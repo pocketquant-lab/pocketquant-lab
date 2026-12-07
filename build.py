@@ -1,0 +1,595 @@
+#!/usr/bin/env python3
+"""
+PocketQuant (포켓퀀트) — Zero-dependency Static Blog Generator for Cloudflare Pages.
+SEO + GEO (AI Search Optimization): OpenGraph, JSON-LD BlogPosting & FAQPage,
+sitemap.xml, robots.txt, rss.xml, llms.txt, AdSense slots & legal pages.
+"""
+import datetime
+import html
+import json
+import os
+import re
+import shutil
+
+SITE = {
+    "name": "PocketQuant",
+    "name_ko": "포켓퀀트",
+    "tagline": "AI로 용돈벌기 · 직장인 자동화 데이터 실험실",
+    "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.",
+    "author": "PocketQuant",
+    "base_url": os.getenv("SITE_URL", "https://pocketquant-lab.pages.dev").rstrip("/"),
+    "email": "contact@pocketquant.kr",
+    "adsense_client": os.getenv("ADSENSE_CLIENT", ""),
+    "lang": "ko",
+}
+
+CATEGORIES = {
+    "backtest": {"label": "투자 규칙 백테스트", "icon": "🧪", "color": "#2563eb"},
+    "review": {"label": "AI 봇 실전 복기", "icon": "📊", "color": "#059669"},
+    "automation": {"label": "AI 자동화 노트", "icon": "🤖", "color": "#7c3aed"},
+}
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+POSTS_DIR = os.path.join(ROOT, "posts")
+DIST_DIR = os.path.join(ROOT, "dist")
+
+
+def parse_frontmatter(raw: str):
+    if not raw.startswith("---"):
+        return {}, raw
+    parts = raw.split("---", 2)
+    if len(parts) < 3:
+        return {}, raw
+    meta = {}
+    for line in parts[1].strip().splitlines():
+        if ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k == "tags":
+            meta[k] = [t.strip() for t in v.strip("[]").split(",") if t.strip()]
+        else:
+            meta[k] = v
+    return meta, parts[2].strip()
+
+
+def inline_md(text: str) -> str:
+    text = html.escape(text)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+    text = re.sub(r"\[([^\]]+)\]\((/[^)]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+    return text
+
+
+def md_to_html(md: str):
+    lines = md.splitlines()
+    out = []
+    toc = []
+    faqs = []
+    i = 0
+    in_code = False
+    code_buf = []
+
+    while i < len(lines):
+        line = lines[i]
+        if line.strip().startswith("```"):
+            if in_code:
+                out.append(f"<pre><code>{html.escape(chr(10).join(code_buf))}</code></pre>")
+                code_buf = []
+                in_code = False
+            else:
+                in_code = True
+            i += 1
+            continue
+        if in_code:
+            code_buf.append(line)
+            i += 1
+            continue
+
+        stripped = line.strip()
+        if not stripped:
+            i += 1
+            continue
+
+        if stripped in ("---", "***", "___"):
+            out.append("<hr />")
+            i += 1
+            continue
+
+        m = re.match(r"^(#{2,3})\s+(.+)$", stripped)
+        if m:
+            lvl = len(m.group(1))
+            title = m.group(2).strip()
+            hid = f"sec-{len(toc)+1}"
+            toc.append((lvl, hid, title))
+            out.append(f'<h{lvl} id="{hid}">{inline_md(title)}</h{lvl}>')
+            i += 1
+            continue
+
+        if "|" in stripped and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:\-\|]+\|?\s*$", lines[i + 1].strip()):
+            hdrs = [c.strip() for c in stripped.strip("|").split("|")]
+            i += 2
+            rows = []
+            while i < len(lines) and "|" in lines[i].strip() and lines[i].strip():
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            th_html = "".join(f"<th>{inline_md(h)}</th>" for h in hdrs)
+            tb_html = "".join(
+                "<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>"
+                for r in rows
+            )
+            out.append(f'<div class="table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{tb_html}</tbody></table></div>')
+            continue
+
+        if stripped.startswith(">"):
+            bq = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                bq.append(lines[i].strip().lstrip(">").strip())
+                i += 1
+            out.append("<blockquote>" + "<br />".join(inline_md(x) for x in bq) + "</blockquote>")
+            continue
+
+        if stripped.startswith("Q:"):
+            q = stripped[2:].strip()
+            a_lines = []
+            i += 1
+            while i < len(lines) and lines[i].strip().startswith("A:"):
+                a_lines.append(lines[i].strip()[2:].strip())
+                i += 1
+            a = " ".join(a_lines)
+            if q and a:
+                faqs.append((q, a))
+                out.append(f'<div class="faq-item"><div class="faq-q">Q. {inline_md(q)}</div><div class="faq-a">{inline_md(a)}</div></div>')
+            continue
+
+        if re.match(r"^[-*]\s+", stripped):
+            items = []
+            while i < len(lines) and re.match(r"^\s*[-*]\s+", lines[i]):
+                items.append(re.sub(r"^\s*[-*]\s+", "", lines[i]).strip())
+                i += 1
+            out.append("<ul>" + "".join(f"<li>{inline_md(it)}</li>" for it in items) + "</ul>")
+            continue
+
+        if re.match(r"^\d+\.\s+", stripped):
+            items = []
+            while i < len(lines) and re.match(r"^\s*\d+\.\s+", lines[i]):
+                items.append(re.sub(r"^\s*\d+\.\s+", "", lines[i]).strip())
+                i += 1
+            out.append("<ol>" + "".join(f"<li>{inline_md(it)}</li>" for it in items) + "</ol>")
+            continue
+
+        p_lines = [stripped]
+        i += 1
+        while i < len(lines):
+            nxt = lines[i].strip()
+            if not nxt or nxt.startswith(("#", ">", "```", "-", "*", "Q:")) or re.match(r"^\d+\.\s+", nxt) or "|" in nxt:
+                break
+            p_lines.append(nxt)
+            i += 1
+        out.append("<p>" + " ".join(inline_md(x) for x in p_lines) + "</p>")
+
+    return "\n".join(out), toc, faqs
+
+
+CSS = """
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  line-height: 1.75; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+header.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 20px; max-width: 860px; margin: 0 auto; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.brand-badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+nav.top-nav { display: flex; gap: 16px; font-size: 14px; font-weight: 600; }
+nav.top-nav a { color: var(--text-2); }
+nav.top-nav a:hover { color: var(--accent); text-decoration: none; }
+
+.hero {
+  margin: 28px 0 24px; padding: 28px 24px; border-radius: var(--radius);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc;
+}
+.hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
+.hero p { margin: 0; color: #cbd5e1; font-size: 15px; }
+
+.cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 20px; }
+.cat-btn {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: #fff; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+.post-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; }
+.post-card {
+  display: block; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: #fff; transition: border-color .15s, box-shadow .15s; color: inherit;
+}
+.post-card:hover { border-color: #93c5fd; box-shadow: 0 6px 20px rgba(15,23,42,0.06); text-decoration: none; }
+.post-meta { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; flex-wrap: wrap; }
+.cat-pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.post-card h2 { margin: 0 0 8px; font-size: 19px; line-height: 1.4; color: var(--text); }
+.post-card p { margin: 0; font-size: 14.5px; color: var(--text-2); }
+
+article.post { padding: 28px 0 48px; }
+article.post h1 { font-size: 28px; line-height: 1.35; margin: 10px 0 12px; letter-spacing: -0.02em; }
+.article-summary {
+  padding: 16px 18px; border-radius: var(--radius); background: var(--accent-soft);
+  border-left: 4px solid var(--accent); margin: 18px 0 24px; font-size: 14.5px;
+}
+.toc-box {
+  padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-soft); margin-bottom: 24px; font-size: 13.5px;
+}
+.toc-box strong { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-2); }
+.toc-box ul { margin: 0; padding-left: 18px; }
+.toc-box li { margin: 3px 0; }
+
+article.post h2 { font-size: 21px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+article.post h3 { font-size: 17px; margin: 22px 0 8px; }
+article.post p { margin: 0 0 16px; font-size: 16px; }
+article.post ul, article.post ol { margin: 0 0 18px; padding-left: 22px; font-size: 15.5px; }
+article.post li { margin: 6px 0; }
+article.post blockquote {
+  margin: 18px 0; padding: 14px 18px; background: var(--bg-soft);
+  border-left: 4px solid #64748b; border-radius: 6px; color: var(--text-2); font-size: 15px;
+}
+article.post code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+  background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #0f172a;
+}
+article.post pre {
+  background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: var(--radius);
+  overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+}
+article.post pre code { background: none; color: inherit; padding: 0; }
+.table-wrap { overflow-x: auto; margin: 18px 0 22px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; }
+th { background: var(--bg-soft); font-weight: 700; color: var(--text); }
+.faq-item {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  margin: 12px 0; background: #fff;
+}
+.faq-q { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.faq-a { color: var(--text-2); font-size: 14.5px; }
+.disclaimer-box {
+  margin-top: 32px; padding: 14px 16px; border-radius: var(--radius);
+  background: #fefce8; border: 1px solid #fde047; font-size: 13px; color: #713f12;
+}
+.ad-slot { margin: 24px 0; text-align: center; min-height: 0; }
+footer.site-footer {
+  border-top: 1px solid var(--border); background: var(--bg-soft);
+  padding: 28px 0; margin-top: 40px; font-size: 13px; color: var(--text-3);
+}
+.footer-links { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.footer-links a { color: var(--text-2); }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 22px; }
+  article.post h1 { font-size: 23px; }
+  article.post p { font-size: 15.5px; }
+}
+"""
+
+
+def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None) -> str:
+    ads_head = ""
+    if SITE["adsense_client"]:
+        ads_head = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={SITE["adsense_client"]}" crossorigin="anonymous"></script>'
+    ld_scripts = ""
+    for obj in (ld_json or []):
+        ld_scripts += f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False)}</script>\n'
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(description)}" />
+  <meta name="author" content="{html.escape(SITE['author'])}" />
+  <link rel="canonical" href="{html.escape(canonical)}" />
+  <link rel="alternate" type="application/rss+xml" title="{html.escape(SITE['name'])} RSS" href="{SITE['base_url']}/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="{html.escape(SITE['name'])}" />
+  <meta property="og:title" content="{html.escape(title)}" />
+  <meta property="og:description" content="{html.escape(description)}" />
+  <meta property="og:url" content="{html.escape(canonical)}" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="/style.css" />
+  {ads_head}
+  {ld_scripts}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">{html.escape(SITE['name'])} <span class="brand-badge">{html.escape(SITE['name_ko'])}</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/about/">소개</a>
+        <a href="/disclaimer/">면책고지</a>
+        <a href="/contact/">문의</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {body}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© {datetime.date.today().year} {html.escape(SITE['name'])} ({html.escape(SITE['name_ko'])}). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>"""
+
+
+def write_file(rel_path: str, content: str):
+    full = os.path.join(DIST_DIR, rel_path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def build():
+    if os.path.exists(DIST_DIR):
+        shutil.rmtree(DIST_DIR)
+    os.makedirs(DIST_DIR, exist_ok=True)
+    write_file("style.css", CSS.strip())
+
+    posts = []
+    for fname in sorted(os.listdir(POSTS_DIR), reverse=True):
+        if not fname.endswith(".md"):
+            continue
+        with open(os.path.join(POSTS_DIR, fname), encoding="utf-8") as f:
+            raw = f.read()
+        meta, body_md = parse_frontmatter(raw)
+        slug = meta.get("slug") or fname[:-3]
+        title = meta.get("title") or slug
+        date = meta.get("date") or datetime.date.today().isoformat()
+        cat = meta.get("category") or "backtest"
+        desc = meta.get("description") or ""
+        summary = meta.get("summary") or desc
+        tags = meta.get("tags") or []
+        body_html, toc, faqs = md_to_html(body_md)
+        read_min = max(2, round(len(body_md) / 450))
+        posts.append({
+            "slug": slug, "title": title, "date": date, "category": cat,
+            "description": desc, "summary": summary, "tags": tags,
+            "body_html": body_html, "toc": toc, "faqs": faqs, "read_min": read_min,
+            "url": f"/posts/{slug}/",
+        })
+
+    posts.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)
+
+    for p in posts:
+        cat_info = CATEGORIES.get(p["category"], CATEGORIES["backtest"])
+        toc_html = ""
+        if len(p["toc"]) >= 2:
+            toc_items = "".join(
+                f'<li style="margin-left:{(lvl-2)*14}px"><a href="#{hid}">{html.escape(t)}</a></li>'
+                for lvl, hid, t in p["toc"]
+            )
+            toc_html = f'<div class="toc-box"><strong>📑 목차</strong><ul>{toc_items}</ul></div>'
+
+        disclaimer = (
+            '<div class="disclaimer-box"><strong>⚠️ 투자 유의 및 면책 고지:</strong> '
+            '본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. '
+            '과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. '
+            '모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>'
+        )
+        article_html = f"""
+        <article class="post">
+          <div class="post-meta">
+            <span class="cat-pill">{cat_info['icon']} {html.escape(cat_info['label'])}</span>
+            <span>{html.escape(p['date'])}</span>
+            <span>·</span>
+            <span>작성: {html.escape(SITE['author'])}</span>
+            <span>·</span>
+            <span>약 {p['read_min']}분 읽기</span>
+          </div>
+          <h1>{html.escape(p['title'])}</h1>
+          <div class="article-summary"><strong>📌 핵심 요약:</strong> {html.escape(p['summary'])}</div>
+          {toc_html}
+          <div class="ad-slot" data-slot="post-top"></div>
+          {p['body_html']}
+          <div class="ad-slot" data-slot="post-bottom"></div>
+          {disclaimer}
+          <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
+        </article>
+        """
+        canon = f"{SITE['base_url']}{p['url']}"
+        ld = [{
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": p["title"],
+            "description": p["description"],
+            "datePublished": p["date"],
+            "dateModified": p["date"],
+            "author": {"@type": "Organization", "name": SITE["author"]},
+            "publisher": {"@type": "Organization", "name": SITE["name"]},
+            "mainEntityOfPage": canon,
+        }]
+        if p["faqs"]:
+            ld.append({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in p["faqs"]
+                ],
+            })
+        write_file(f"posts/{p['slug']}/index.html", layout_html(
+            f"{p['title']} | {SITE['name']}", p["description"], article_html, canon, ld
+        ))
+
+    cards_html = []
+    for p in posts:
+        ci = CATEGORIES.get(p["category"], CATEGORIES["backtest"])
+        cards_html.append(f"""
+        <a class="post-card" data-cat="{p['category']}" href="{p['url']}">
+          <div class="post-meta">
+            <span class="cat-pill">{ci['icon']} {html.escape(ci['label'])}</span>
+            <span>{html.escape(p['date'])}</span>
+            <span>· 약 {p['read_min']}분</span>
+          </div>
+          <h2>{html.escape(p['title'])}</h2>
+          <p>{html.escape(p['description'])}</p>
+        </a>""")
+
+    cat_btns = '<button class="cat-btn active" onclick="filterCat(\'all\',this)">전체 ({})</button>'.format(len(posts))
+    for ck, cv in CATEGORIES.items():
+        cnt = sum(1 for p in posts if p["category"] == ck)
+        cat_btns += f'<button class="cat-btn" onclick="filterCat(\'{ck}\',this)">{cv["icon"]} {cv["label"]} ({cnt})</button>'
+
+    home_body = f"""
+    <section class="hero">
+      <h1>{html.escape(SITE['name'])} ({html.escape(SITE['name_ko'])})</h1>
+      <p>{html.escape(SITE['tagline'])} — 실제 데이터로 검증한 매매 규칙 백테스트와 AI 자동화 실험 기록</p>
+    </section>
+    <div class="cat-bar">{cat_btns}</div>
+    <section class="post-grid" id="post-grid">
+      {''.join(cards_html)}
+    </section>
+    <script>
+    function filterCat(cat, btn) {{
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.post-card').forEach(el => {{
+        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? 'block' : 'none';
+      }});
+    }}
+    </script>
+    """
+    home_ld = [{
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": f"{SITE['name']} ({SITE['name_ko']})",
+        "url": SITE["base_url"],
+        "description": SITE["description"],
+    }]
+    write_file("index.html", layout_html(
+        f"{SITE['name']} ({SITE['name_ko']}) — {SITE['tagline']}",
+        SITE["description"], home_body, f"{SITE['base_url']}/", home_ld
+    ))
+
+    static_pages = {
+        "about": (
+            "PocketQuant 소개",
+            "PocketQuant(포켓퀀트)는 직장인이 퇴근 후 AI와 파이썬을 활용해 매매 규칙을 검증하고 자동화 도구를 만들어 가는 데이터 실험실입니다.",
+            """<article class="post">
+            <h1>PocketQuant (포켓퀀트) 소개</h1>
+            <p><strong>PocketQuant(포켓퀀트)</strong>는 감(感)이 아닌 <strong>실제 데이터와 백테스트</strong>로 소액 자동화 투자를 실험하는 1인 연구 블로그입니다.</p>
+            <h2>무엇을 기록하나요?</h2>
+            <ul>
+              <li><strong>🧪 투자 규칙 백테스트:</strong> 익절선·손절선·분할 매도·타임아웃 등 누구나 참고할 수 있는 매매 규칙을 실제 1분봉 데이터로 비교 검증합니다.</li>
+              <li><strong>📊 AI 봇 실전 복기:</strong> 장 마감 후 시장 수급 흐름과 이미 종료된 거래의 통계·교훈을 투명하게 복기합니다.</li>
+              <li><strong>🤖 AI 자동화 노트:</strong> 증권사 조건주문 활용법, AI를 활용한 대시보드 및 자동화 파이프라인 구축 경험을 공유합니다.</li>
+            </ul>
+            <p>본 사이트는 특정 종목을 추천하거나 유료 리딩을 운영하지 않으며, 모든 콘텐츠는 공개된 데이터 실험 기록입니다.</p>
+            </article>"""
+        ),
+        "privacy": (
+            "개인정보처리방침",
+            "PocketQuant(포켓퀀트)의 개인정보처리방침 및 쿠키·광고(Google AdSense) 이용 안내입니다.",
+            """<article class="post">
+            <h1>개인정보처리방침</h1>
+            <p>PocketQuant(이하 '본 사이트')는 방문자의 개인정보를 중요시하며 관련 법령을 준수합니다.</p>
+            <h2>1. 수집하는 정보</h2>
+            <p>본 사이트는 별도의 회원가입을 받지 않으며, 방문자의 이름·전화번호 등 개인식별정보를 직접 수집하지 않습니다. 단, 서비스 품질 개선 및 광고 제공을 위해 접속 로그·쿠키(Cookie)가 자동으로 생성·수집될 수 있습니다.</p>
+            <h2>2. 쿠키 및 제3자 광고(Google AdSense)</h2>
+            <p>본 사이트는 Google AdSense 등 제3자 광고 서비스를 이용할 수 있습니다. Google을 포함한 제3자 공급업체는 사용자의 본 사이트 및 다른 웹사이트 이전 방문 기록을 기반으로 맞춤 광고를 게재하기 위해 쿠키를 사용합니다. 사용자는 Google 광고 설정에서 맞춤 광고를 언제든지 거부할 수 있습니다.</p>
+            <h2>3. 개인정보 보호 문의</h2>
+            <p>개인정보 처리와 관련한 문의는 <a href="/contact/">문의 페이지</a>를 통해 접수하실 수 있습니다.</p>
+            <p style="color:var(--text-3);font-size:13px;">시행일자: 2026년 12월 7일</p>
+            </article>"""
+        ),
+        "disclaimer": (
+            "투자 면책고지",
+            "PocketQuant(포켓퀀트)의 모든 글은 정보 제공 및 개인 실험 기록이며 투자 권유가 아닙니다.",
+            """<article class="post">
+            <h1>투자 유의 및 면책고지</h1>
+            <p>PocketQuant(포켓퀀트)에 게시되는 모든 글, 백테스트 수치, 차트 해석 및 자동화 사례는 <strong>정보 제공과 개인 연구 기록 목적</strong>으로만 작성되었습니다.</p>
+            <ul>
+              <li>본 사이트는 자본시장법상 투자자문업 또는 유사투자자문업자가 아니며, 어떠한 경우에도 특정 종목의 매수·매도를 권유하지 않습니다.</li>
+              <li>과거 1분봉 백테스트 및 시뮬레이션 결과는 미래의 수익을 보장하지 않으며, 실제 시장에서는 슬리피지·체결 지연·세금·수수료 등으로 결과가 달라질 수 있습니다.</li>
+              <li>본 사이트의 정보를 참고해 내린 모든 투자 판단과 그에 따른 손익의 책임은 전적으로 투자자 본인에게 있습니다.</li>
+            </ul>
+            </article>"""
+        ),
+        "contact": (
+            "문의하기",
+            "PocketQuant(포켓퀀트) 콘텐츠 제보, 오류 수정 및 협업 문의 안내입니다.",
+            f"""<article class="post">
+            <h1>문의하기</h1>
+            <p>백테스트 데이터 오류 제보, 콘텐츠 제안, 협업 문의 등은 아래 이메일로 연락해 주세요.</p>
+            <blockquote>이메일: <strong>{html.escape(SITE['email'])}</strong></blockquote>
+            <p>개별 종목 상담이나 매수·매도 추천 문의에는 답변드리지 않습니다.</p>
+            </article>"""
+        ),
+    }
+    for slug, (stitle, sdesc, sbody) in static_pages.items():
+        write_file(f"{slug}/index.html", layout_html(
+            f"{stitle} | {SITE['name']}", sdesc, sbody, f"{SITE['base_url']}/{slug}/"
+        ))
+
+    urls = [f"{SITE['base_url']}/"] + [f"{SITE['base_url']}/{k}/" for k in static_pages] + [f"{SITE['base_url']}{p['url']}" for p in posts]
+    sm_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
+    write_file("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm_items}\n</urlset>\n')
+    write_file("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}/sitemap.xml\n")
+
+    rss_items = "\n".join(
+        f"  <item><title>{html.escape(p['title'])}</title><link>{SITE['base_url']}{p['url']}</link>"
+        f"<description>{html.escape(p['description'])}</description><pubDate>{p['date']}</pubDate></item>"
+        for p in posts[:20]
+    )
+    write_file("rss.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{html.escape(SITE["name"])}</title><link>{SITE["base_url"]}</link><description>{html.escape(SITE["description"])}</description>\n{rss_items}\n</channel></rss>\n')
+
+    llms_lines = [
+        f"# {SITE['name']} ({SITE['name_ko']})",
+        f"> {SITE['description']}",
+        "",
+        "## Key Articles & Original Backtest Data",
+    ] + [f"- [{p['title']}]({SITE['base_url']}{p['url']}): {p['summary']}" for p in posts]
+    write_file("llms.txt", "\n".join(llms_lines) + "\n")
+
+    print(f"[OK] Built {len(posts)} posts + {len(static_pages)} pages -> {DIST_DIR}")
+
+
+if __name__ == "__main__":
+    build()

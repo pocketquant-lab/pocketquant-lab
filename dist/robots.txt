@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pocketquant-lab.pages.dev/sitemap.xml
