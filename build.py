@@ -328,6 +328,7 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(description)}" />
   <meta name="author" content="{html.escape(SITE['author'])}" />
+  <meta name="naver-site-verification" content="cbf47c90bc3d180f01a8f4cec5d630e79c8efd18" />
   <link rel="canonical" href="{html.escape(canonical)}" />
   <link rel="alternate" type="application/rss+xml" title="{html.escape(SITE['name'])} RSS" href="{SITE['base_url']}/rss.xml" />
   <meta property="og:type" content="article" />
