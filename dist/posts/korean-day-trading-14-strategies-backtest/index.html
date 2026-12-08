@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유 | PocketQuant</title>
+  <meta name="description" content="2026년 12월 380종목·일 1분봉으로 한국장 단타 백테스트 14개 전략을 검증했습니다. 왕복 비용 0.23%를 빼면 10시 30분 이후 중반 단타가 전부 마이너스인 이유와 Track 2를 끄고 오전 10분 고점 돌파만 남긴 의사결정을 공개해요." />
+  <meta name="author" content="PocketQuant" />
+  <meta name="naver-site-verification" content="cbf47c90bc3d180f01a8f4cec5d630e79c8efd18" />
+  <link rel="canonical" href="https://pocketquantlab.com/posts/korean-day-trading-14-strategies-backtest/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquantlab.com/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PocketQuant" />
+  <meta property="og:title" content="[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유 | PocketQuant" />
+  <meta property="og:description" content="2026년 12월 380종목·일 1분봉으로 한국장 단타 백테스트 14개 전략을 검증했습니다. 왕복 비용 0.23%를 빼면 10시 30분 이후 중반 단타가 전부 마이너스인 이유와 Track 2를 끄고 오전 10분 고점 돌파만 남긴 의사결정을 공개해요." />
+  <meta property="og:url" content="https://pocketquantlab.com/posts/korean-day-trading-14-strategies-backtest/" />
+  <meta property="og:image" content="https://pocketquantlab.com/images/og-korean-day-trading-14-strategies-backtest.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://pocketquantlab.com/images/og-korean-day-trading-14-strategies-backtest.png" />
+  <link rel="stylesheet" href="/style.css" />
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유", "description": "2026년 12월 380종목·일 1분봉으로 한국장 단타 백테스트 14개 전략을 검증했습니다. 왕복 비용 0.23%를 빼면 10시 30분 이후 중반 단타가 전부 마이너스인 이유와 Track 2를 끄고 오전 10분 고점 돌파만 남긴 의사결정을 공개해요.", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/korean-day-trading-14-strategies-backtest/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://pocketquantlab.com/"}, {"@type": "ListItem", "position": 2, "name": "투자 규칙 백테스트", "item": "https://pocketquantlab.com/category/backtest/"}, {"@type": "ListItem", "position": 3, "name": "[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유", "item": "https://pocketquantlab.com/posts/korean-day-trading-14-strategies-backtest/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "12월 6거래일 표본만으로 중반장 단타가 안 된다고 단정해도 괜찮을까요?", "acceptedAnswer": {"@type": "Answer", "text": "6거래일이지만 실제 유니버스 380개 종목·일의 1분봉 데이터를 전수 검증했고, 서로 다른 14가지 논리의 전략이 10시 30분 이후 예외 없이 마이너스를 기록했다는 점은 단순 우연으로 보기 어려워요. 다만 시장 국면이 바뀔 수도 있으므로 Track 1 역시 곧바로 실전에 넣지 않고 12월 한 달간 가상 추적으로 표본을 더 쌓아갈 예정이에요."}}, {"@type": "Question", "name": "백테스트에서 왕복 거래비용 0.23%가 결과에 그렇게 큰 영향을 주나요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 단타처럼 평균 기대수익폭이 0.5%에서 1.0% 남짓한 매매에서는 매 거래마다 0.23%가 고정으로 빠지는 영향이 치명적이에요. 비용을 빼지 않으면 그럴듯해 보이는 전략도 실제 수수료와 세금을 반영하는 순간 마이너스로 돌아서는 경우가 정말 많습니다."}}, {"@type": "Question", "name": "09시 15분부터 10시 30분 구간이 승률 61.5%인데 바로 실전 자동매매로 돌리지 않는 이유는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "첫째, 아직 13건이라는 소표본이라 12월 전체 가상 추적으로 일관성을 더 검증해야 하기 때문이에요. 둘째, 오전 9시부터 11시는 기존 종가베팅 보유 종목의 익절·손절이 집중되는 시간대라 자금과 관리 흐름이 충돌하므로, 기대수익률이 더 높은 종가베팅에 실자금을 우선 배분하는 편이 합리적이라고 판단했어요."}}]}</script>
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
+        <a href="/about/">소개</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+        <article class="post">
+          <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><a href="/category/backtest/">투자 규칙 백테스트</a></nav>
+          <div class="post-meta">
+            <a class="cat-pill" href="/category/backtest/">투자 규칙 백테스트</a>
+            <span>2026-12-08</span>
+            <span>·</span>
+            <span>작성: PocketQuant</span>
+            <span>·</span>
+            <span>약 15분 읽기</span>
+          </div>
+          <h1>[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유</h1>
+          <div class="article-summary"><strong>핵심 요약:</strong> 2026년 12월 6거래일 실제 단타봇 유니버스 380개 종목·일 1분봉에 왕복 거래비용 0.23%와 미래참조 금지 조건을 적용해 한국장 단타 백테스트 14개 전략을 전수 검증한 결과, 오전 10시 30분 이후 중반·오후장 패턴은 예외 없이 모두 마이너스를 기록했습니다. 유일하게 플러스를 기록한 오전 09시 15분부터 10시 30분까지 &#x27;10분 고점 돌파(승률 61.5%, 평균 +0.86%)&#x27;만 남기고 부진한 중반 전략(Track 2)은 과감히 종료하기로 결정했습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">매일 급등주가 뜨는데 왜 단타봇은 부진할까? 한국장 단타 백테스트의 출발점</a></li><li style="margin-left:14px"><a href="#sec-2">백테스트를 속이지 않기 위해 건 4가지 엄격한 현실 조건</a></li><li style="margin-left:0px"><a href="#sec-3">8가지 기본 단타 전략을 돌렸을 때 어떤 결과가 나왔을까?</a></li><li style="margin-left:0px"><a href="#sec-4">오후·중반장(10:30 - 14:30) 신규 전략과 &#x27;진짜 2차 돌파&#x27;는 통했을까?</a></li><li style="margin-left:0px"><a href="#sec-5">유일하게 살아남은 오전 10분 고점 돌파, 몇 시까지가 진짜 황금 시간대일까?</a></li><li style="margin-left:14px"><a href="#sec-6">12월 8일 실제 로그로 확인한 Track 1 흐름과 구버전 vs 신버전 비교</a></li><li style="margin-left:0px"><a href="#sec-7">실전 인사이트와 최종 의사결정: 안 되는 전략을 끄는 용기</a></li><li style="margin-left:0px"><a href="#sec-8">자주 묻는 질문</a></li><li style="margin-left:0px"><a href="#sec-9">마무리하며</a></li></ul></div>
+          <div class="ad-slot" data-slot="post-top"></div>
+          <blockquote><strong>핵심 요약</strong><br />1. <strong>검증 표본 및 조건:</strong> 2026년 12월 6거래일 380종목·일 1분봉 / 미래참조 0 / 동시 터치 시 손절 우선 / 왕복 거래비용 0.23% 전 거래 차감<br />2. <strong>반전 결과:</strong> 14개 단타 패턴 중 오전 10시 30분 이후 중반·오후장 전략은 눌림목·VCP·진짜 2차 돌파까지 <strong>전부 마이너스</strong><br />3. <strong>최종 의사결정:</strong> 안 되는 중반 전략(Track 2)은 억지로 고치지 않고 <strong>과감히 OFF</strong>, 유일하게 생존한 <strong>Track 1(09:15 - 10:30, 승률 61.5%, 평균 +0.86%)</strong>만 가상 추적으로 단순화</blockquote>
+<h2 id="sec-1">매일 급등주가 뜨는데 왜 단타봇은 부진할까? 한국장 단타 백테스트의 출발점</h2>
+<p>단타 알림봇의 감시 목록(유니버스)을 열어보면 매일 +5%에서 +15%씩 오르는 급등주가 수십 개씩 잡혀요. 실제로 12월 8일 하루만 해도 +5% 이상 오른 종목이 35개나 있었거든요. 그런데 정작 12월 단타봇 가상 기록은 1승 10패로 처참하게 부진했습니다.</p>
+<p>문득 이런 의문이 들더라고요. &quot;내 필터가 너무 빡빡해서 진짜 주도주를 놓치고 있는 걸까, 아니면 애초에 중반장 단타 구조 자체가 0.23% 거래비용 벽을 못 이기는 걸까?&quot; 감으로 조건을 만지기 전에, <strong>한국장 단타 백테스트</strong>로 직접 답을 확인해 보기로 했습니다.</p>
+<h3 id="sec-2">백테스트를 속이지 않기 위해 건 4가지 엄격한 현실 조건</h3>
+<ul><li><strong>표본 데이터:</strong> 2026년 12월 6거래일(12/01, 12/02, 12/03, 12/04, 12/07, 12/08) 실제 단타봇 유니버스 380개 종목·일 1분봉 전체</li><li><strong>미래참조 0 원칙:</strong> 해당 종목이 실제로 유니버스에 편입된 시각 이후부터만 평가하고, 신호 발생 다음 1분봉 시가에 체결되는 것으로 계산했어요.</li><li><strong>보수적 체결 및 비용 차감:</strong> 같은 1분봉 안에서 익절가와 손절가를 동시에 건드리면 무조건 손절로 처리했고, 토스증권 실측 왕복 거래비용(수수료+거래세) 0.23%를 모든 거래에서 차감했어요.</li><li><strong>통일된 청산 기준:</strong> +2.0% 도달 시 50% 1차 익절 후 본절 보호, +5.0% 잔량 2차 익절, -2.0% 손절, 15:15 장 마감 일괄 청산 기준으로 통일했습니다.</li></ul>
+<h2 id="sec-3">8가지 기본 단타 전략을 돌렸을 때 어떤 결과가 나왔을까?</h2>
+<p>380개 종목·일 1분봉에 8가지 기본 단타 전략을 동일 조건으로 검증한 결과, 오전 10분 고점 돌파(OR10) 단 한 가지만 평균 +0.29%로 유의미한 플러스를 기록했고, 나머지 눌림목·돌파 전략은 모두 마이너스이거나 보합에 그쳤어요.</p>
+<div class="table-wrap"><table><thead><tr><th>번호</th><th>전략 유형 (적용 시간대)</th><th>거래 건수</th><th>승률</th><th>평균 순수익률</th><th>핵심 해석</th></tr></thead><tbody><tr><td>1</td><td>현재 Track 2 (10:00 - 13:30 VWAP 눌림)</td><td>75건</td><td>42.7%</td><td>-0.22%</td><td>중반장 눌림 매매의 기대값 한계</td></tr><tr><td>2</td><td>VWAP 눌림 필터 완화 (이격·지수 조건 해제)</td><td>148건</td><td>45.3%</td><td>-0.20%</td><td>거래 횟수만 2배 증가, 누적 손실도 2배 확대</td></tr><tr><td>3</td><td>VWAP 재안착 돌파 (09:20 - 13:30)</td><td>78건</td><td>46.2%</td><td>-0.13%</td><td>수수료 0.23%를 넘기지 못하는 구조</td></tr><tr><td>4</td><td>15분 고점(OR15) 돌파 (09:15 - 11:30)</td><td>63건</td><td>38.1%</td><td>-0.39%</td><td>초반 추세 이후 뒤늦은 추격 진입 빈발</td></tr><tr><td>5</td><td>당일 신고가(HOD) 거래량 돌파 (09:30 - 13:00)</td><td>78건</td><td>44.9%</td><td>-0.22%</td><td>고점 돌파 직후 차익실현 매물에 눌림</td></tr><tr><td>6</td><td>주도주 12분 박스 돌파 (09:30 - 13:00)</td><td>118건</td><td>43.2%</td><td>-0.24%</td><td>가짜 돌파(페이크)로 손절 누적</td></tr><tr><td>7</td><td>오전 V자 반등 (시가+VWAP 돌파)</td><td>26건</td><td>50.0%</td><td>+0.00%</td><td>갭하락·보합 한정 10:00 마감 시 7건 57.1%, +0.54%</td></tr><tr><td><strong>8</strong></td><td><strong>오전 10분 고점(OR10) 돌파 (09:15 - 10:30)</strong></td><td><strong>34건</strong></td><td><strong>50.0%</strong></td><td><strong>+0.29%</strong></td><td><strong>8개 기본 전략 중 유일한 명확한 플러스</strong></td></tr></tbody></table></div>
+<p>여기서 가장 먼저 깨진 착각이 하나 있었어요. &quot;필터가 너무 빡빡해서 주도주를 놓치는 것 아닐까?&quot; 싶어 2번 실험처럼 VWAP 눌림 필터를 풀어봤더니, 거래 건수만 75건에서 148건으로 두 배 늘고 누적 손실도 똑같이 두 배로 커지더라고요. 필터가 문제가 아니라 전략과 시간대 자체에 구조적인 한계가 있었던 거예요.</p>
+<h2 id="sec-4">오후·중반장(10:30 - 14:30) 신규 전략과 &#x27;진짜 2차 돌파&#x27;는 통했을까?</h2>
+<p>아니요, 오전 10시 30분 이후 중반·오후장에 VCP 초압축 박스 돌파, 과매도 반등, 그리고 충분히 쉬었다가 다시 뚫는 &#x27;진짜 2차 돌파&#x27;까지 추가로 실험해 봤지만 4가지 변형 모두 승률 20%에서 31%대, 평균 -0.60%에서 -1.01%로 완전히 무너졌어요.</p>
+<div class="table-wrap"><table><thead><tr><th>신규 중반·오후장 전략 (10:30 - 14:30)</th><th>거래 건수</th><th>승률</th><th>평균 순수익률</th><th>실패 원인</th></tr></thead><tbody><tr><td>VCP 30분 초압축(2.2% 이내) 박스 돌파</td><td>41건</td><td>31.7%</td><td>-0.60%</td><td>거래대금 감소 시간대의 잦은 속임수 돌파</td></tr><tr><td>고점 대비 -3.5%에서 -6.5% 과매도 반등</td><td>14건</td><td>21.4%</td><td>-1.01%</td><td>떨어지는 칼날 받아내기, 추가 하락 빈발</td></tr><tr><td>진짜 2차 돌파 (15분 이상 휴식 후 재돌파)</td><td>14건</td><td>28.6%</td><td>-0.81%</td><td>직전 고점 쌍봉 본전 매물 출회</td></tr><tr><td>진짜 2차 돌파 (30분 이상 휴식 후 재돌파)</td><td>5건</td><td>20.0%</td><td>-0.99%</td><td>돌파 직후 윗꼬리 형성 후 -2% 손절</td></tr></tbody></table></div>
+<p>이론상 가장 그럴듯했던 &#x27;진짜 2차 돌파(1차 고점 형성 후 15분에서 45분 눌림과 VWAP 유지 뒤 재돌파)&#x27;마저 처참하게 깨진 이유가 인상적이었어요. 한국 주식시장 특유의 <strong>직전 고점 본전 매물과 단기 익절 매물</strong>이 2차 돌파 자리에 두껍게 쌓여 있다 보니, 돌파 순간 윗꼬리만 길게 달고 바로 -2% 손절선까지 밀리는 패턴이 반복되더라고요.</p>
+<h2 id="sec-5">유일하게 살아남은 오전 10분 고점 돌파, 몇 시까지가 진짜 황금 시간대일까?</h2>
+<p>유일하게 플러스를 낸 Track 1(오전 10분 고점 돌파, 시초 갭 +0.8%에서 +6%, 시초 저점 -2.5% 완화)을 시간대별로 쪼개 보니 <strong>09시 15분부터 10시 30분 구간은 승률 61.5%, 평균 +0.86%</strong>로 압도적이었던 반면, <strong>10시 31분부터 11시 30분 구간은 승률 28.6%, 평균 -0.80%</strong>로 급락하며 앞서 번 수익의 절반을 고스란히 반납했어요.</p>
+<div class="table-wrap"><table><thead><tr><th>Track 1 진입 시간대</th><th>거래 건수</th><th>승률</th><th>손절(SL) 건수</th><th>평균 순수익률</th><th>해석</th></tr></thead><tbody><tr><td>09:15 - 10:00</td><td>8건</td><td>62.5%</td><td>-</td><td>+1.22%</td><td>수급이 가장 몰리는 핵심 황금 시간대</td></tr><tr><td>10:01 - 10:30</td><td>5건</td><td>60.0%</td><td>-</td><td>+0.29%</td><td>추세 연장 구간, 양호한 기대값 유지</td></tr><tr><td><strong>09:15 - 10:30 합계 (최적)</strong></td><td><strong>13건</strong></td><td><strong>61.5%</strong></td><td><strong>3건</strong></td><td><strong>+0.86%</strong></td><td><strong>수익성과 승률이 가장 안정적인 정점</strong></td></tr><tr><td>10:31 - 11:30 연장 구간</td><td>7건</td><td>28.6%</td><td>4건</td><td>-0.80%</td><td>연장 시 누적 수익의 절반을 반납하는 함정</td></tr></tbody></table></div>
+<h3 id="sec-6">12월 8일 실제 로그로 확인한 Track 1 흐름과 구버전 vs 신버전 비교</h3>
+<p>오늘(12월 8일) 실제 단타봇 로그를 5분봉 차트로 복기해 보니, 살아남은 Track 1의 작동 방식과 시초 저점 허용폭을 완화해야 했던 이유가 한눈에 드러났어요.</p>
+<ul><li><strong>우리금융지주 (Track 1 가상 추적 청산 완료):</strong> 09시 30분 Track 1으로 33,400원에 포착된 뒤 09시 50분 장중 고점(33,900원, +1.50%)에서 1차 익절을 챙겼고, 이후 추세가 둔화되자 11시 24분 잔량을 본절 보호로 정리하며 <strong>+0.75% 수익</strong>을 깔끔하게 지켜냈어요.</li></ul>
+<figure class="chart-fig"><img src="/images/backtest-20261208-316140-woori-fin.png" alt="우리금융지주(316140) 2026년 12월 8일 Track 1 가상 추적 5분봉 차트 — 09:30 포착, 09:50 1차 익절, 11:24 잔량 본절 청산" width="1575" height="840" style="aspect-ratio:1575/840;" decoding="async" /><figcaption>우리금융지주(316140) 2026년 12월 8일 Track 1 가상 추적 5분봉 차트 — 09:30 포착, 09:50 1차 익절, 11:24 잔량 본절 청산</figcaption></figure>
+<ul><li><strong>KB금융 (구버전 탈락 vs 신버전 통과 비교 사례):</strong> 09시 23분 모든 돌파 조건을 통과했지만, 장 시작 직후(09:00) 단 1분 만에 시초가(151,000원) 대비 -1.26%(149,100원) 흔들렸던 기록 때문에 구버전 시초 저점(-1.0%) 컷에 걸려 진입하지 못했어요. 반면 시초 저점 허용폭을 -2.5%로 완화한 신버전 기준에서는 정상 진입이 가능했고, 이후 09시 51분 157,500원(<strong>09:23 진입가 대비 +2.67%</strong>)까지 강한 상승을 보였습니다.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>비교 항목 (KB금융, 2026-12-08)</th><th>구버전 Track 1 (시초 저점 -1.0% 컷)</th><th>신버전 Track 1 (시초 저점 -2.5% 완화)</th></tr></thead><tbody><tr><td>시초가 대비 허용 저점선</td><td>149,490원 (-1.0%)</td><td>147,225원 (-2.5%)</td></tr><tr><td>09:00 장 초반 저점 (149,100원, -1.26%)</td><td>컷 기준 이탈로 <strong>필터 탈락</strong></td><td>여유 있게 기준 통과</td></tr><tr><td>09:23 돌파 조건 통과 (153,400원)</td><td>미진입 (기회 놓침)</td><td><strong>정상 진입</strong></td></tr><tr><td>이후 장중 고점 (09:51, 157,500원)</td><td>수익 0.00%</td><td><strong>09:23 대비 +2.67% 상승 구간 포착</strong></td></tr></tbody></table></div>
+<figure class="chart-fig"><img src="/images/backtest-20261208-105560-kb-fin-compare.png" alt="KB금융(105560) 2026년 12월 8일 구버전(-1.0%) 탈락 vs 신버전(-2.5%) 통과 5분봉 비교 차트" width="1575" height="840" style="aspect-ratio:1575/840;" decoding="async" /><figcaption>KB금융(105560) 2026년 12월 8일 구버전(-1.0%) 탈락 vs 신버전(-2.5%) 통과 5분봉 비교 차트</figcaption></figure>
+<h2 id="sec-7">실전 인사이트와 최종 의사결정: 안 되는 전략을 끄는 용기</h2>
+<p>14가지 패턴을 전부 검증하고 나니, 미련을 버리고 시스템을 단순화할 근거가 완벽하게 모였어요.</p>
+<ol><li><strong>10시 30분 이후 중반 단타는 구조적 열위다:</strong> 유동성이 빠지고 가짜 돌파가 잦아지는 시간대에는 0.23%의 왕복 거래비용조차 이기기 어렵다는 사실이 14개 패턴 전체에서 일관되게 확인되었어요.</li><li><strong>Track 2 과감히 OFF, Track 1 단독 단순화:</strong> 성과가 나지 않는 Track 2(중반장 VWAP 눌림)를 억지로 튜닝해 과최적화하는 대신 아예 끄고, <strong>Track 1(09:15 - 10:30, 시초 저점 -2.5%, 2분할 +2%/+5%, 손절 -2%)</strong> 하나만 남겼어요.</li><li><strong>실매매는 종가베팅에 집중, 단타봇은 가상 추적 유지:</strong> 오전 수익실현 시간대가 서로 겹치는 데다 기대수익률 면에서도 종가베팅 상위 2종목(+1.42%)이 단타(+0.86%)보다 우위에 있어요. 따라서 실제 자금은 종가베팅에 집중하고, 단타봇은 블로그 &#x27;단타 시그널 실험&#x27; 탭에서 가상 추적으로 12월 데이터를 차곡차곡 쌓아갈 계획이에요.</li></ol>
+<h2 id="sec-8">자주 묻는 질문</h2>
+<div class="faq-item"><div class="faq-q">Q. 12월 6거래일 표본만으로 중반장 단타가 안 된다고 단정해도 괜찮을까요?</div><div class="faq-a">6거래일이지만 실제 유니버스 380개 종목·일의 1분봉 데이터를 전수 검증했고, 서로 다른 14가지 논리의 전략이 10시 30분 이후 예외 없이 마이너스를 기록했다는 점은 단순 우연으로 보기 어려워요. 다만 시장 국면이 바뀔 수도 있으므로 Track 1 역시 곧바로 실전에 넣지 않고 12월 한 달간 가상 추적으로 표본을 더 쌓아갈 예정이에요.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 백테스트에서 왕복 거래비용 0.23%가 결과에 그렇게 큰 영향을 주나요?</div><div class="faq-a">네, 단타처럼 평균 기대수익폭이 0.5%에서 1.0% 남짓한 매매에서는 매 거래마다 0.23%가 고정으로 빠지는 영향이 치명적이에요. 비용을 빼지 않으면 그럴듯해 보이는 전략도 실제 수수료와 세금을 반영하는 순간 마이너스로 돌아서는 경우가 정말 많습니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 09시 15분부터 10시 30분 구간이 승률 61.5%인데 바로 실전 자동매매로 돌리지 않는 이유는 무엇인가요?</div><div class="faq-a">첫째, 아직 13건이라는 소표본이라 12월 전체 가상 추적으로 일관성을 더 검증해야 하기 때문이에요. 둘째, 오전 9시부터 11시는 기존 종가베팅 보유 종목의 익절·손절이 집중되는 시간대라 자금과 관리 흐름이 충돌하므로, 기대수익률이 더 높은 종가베팅에 실자금을 우선 배분하는 편이 합리적이라고 판단했어요.</div></div>
+<h2 id="sec-9">마무리하며</h2>
+<p>정리해 보면, 이번 <strong>한국장 단타 백테스트</strong>에서 얻은 가장 큰 수확은 대박 전략을 찾은 것이 아니라 <strong>10시 30분 이후 중반 단타(Track 2)를 데이터 근거로 과감히 끌 수 있었다는 점</strong>이에요. 퀀트 실험에서 수익을 키우는 것만큼이나 중요한 건, 수수료와 가짜 돌파에 녹아내리는 구간을 냉정하게 잘라내는 의사결정이라는 걸 다시 한번 배웠습니다.</p>
+<p>혹시 한국장에서 데이트레이딩을 하실 때 본인만의 마감 시간 기준이나, 중반장 가짜 돌파를 피하는 노하우가 있으시다면 댓글이나 공감으로 편하게 나눠 주세요.</p>
+<blockquote><strong>궁금한 점이 있다면</strong><br />이번 380종목·일 1분봉 백테스트 검증 방식이나 Track 1 가상 추적 실험과 관련해 궁금한 점이 있다면 <code>@poketfin</code> 스레드 댓글로 편하게 남겨 주세요. 확인해서 바로 답변드리거나 다음 백테스트 글에 반영해 전달해 드릴게요.</blockquote>
+          <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="author-box"><div class="author-avatar">PQ</div><div class="author-info"><strong>PocketQuant (포켓퀀트)</strong><p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. <a href="/about/">연구소 소개 보기 &rarr;</a></p></div></div>
+          <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid"><a class="related-card" href="/posts/stop-loss-15-vs-30-backtest/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">[2026.12.07] 종가베팅 손절선 몇 퍼센트가 적당할까? -1.5% vs -3.0% 43건 1분봉 비교 (09:03 규칙)</div><div class="rc-date">2026-12-07 · 약 6분</div></a><a class="related-card" href="/posts/closing-bet-exit-backtest/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">[2026.12.07] 종가베팅 익절선 +3%에서 +6%로 바꿨더니 달라진 것들 (43건 1분봉 복기)</div><div class="rc-date">2026-12-07 · 약 6분</div></a><a class="related-card" href="/posts/why-i-built-ai-trading-bot/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">[2026.12.08] AI 자동매매 봇 만들기 도전기: 코딩 0에서 50만 원 손실 딛고 Antigravity까지</div><div class="rc-date">2026-12-08 · 약 10분</div></a></div></section>
+          <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
+        </article>
+        
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© 2026 PocketQuant (포켓퀀트). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>
