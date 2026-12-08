@@ -4,6 +4,7 @@ PocketQuant (포켓퀀트) — Zero-dependency Static Blog Generator for Cloudfl
 SEO + GEO (AI Search Optimization): OpenGraph, JSON-LD BlogPosting & FAQPage,
 sitemap.xml, robots.txt, rss.xml, llms.txt, AdSense slots & legal pages.
 """
+import calendar
 import datetime
 import html
 import json
@@ -14,7 +15,7 @@ import shutil
 SITE = {
     "name": "PocketQuant",
     "name_ko": "포켓퀀트",
-    "tagline": "AI로 용돈벌기 · 직장인 자동화 데이터 실험실",
+    "tagline": "AI·파이썬 퀀트 자동화 · 직장인 데이터 실험실",
     "description": "AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.",
     "author": "PocketQuant",
     "base_url": os.getenv("SITE_URL", "https://pocketquantlab.com").rstrip("/"),
@@ -327,7 +328,7 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-main { min-width: 0; }
 .home-main .post-grid { margin-bottom: 0; }
 .home-sidebar { position: sticky; top: 76px; min-width: 0; }
-.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 460px; contain: layout style; }
+.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 550px; contain: layout style; }
 .cal-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   padding: 4px; border-radius: 10px; background: var(--bg-soft);
@@ -357,11 +358,11 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; }
 .home-sidebar .cal-nav { gap: 5px; }
 .home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; }
-.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 50px; }
+.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 54px; }
 .home-sidebar .cal-kpi { padding: 8px 4px; }
 .home-sidebar .cal-kpi .k { font-size: 10px; }
 .home-sidebar .cal-kpi .v { font-size: 12.5px; }
-.home-sidebar .cal-grid { gap: 4px; min-height: 318px; }
+.home-sidebar .cal-grid { gap: 4px; min-height: 365px; align-content: start; }
 .home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; }
 .home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; }
 .home-sidebar .cal-day { font-size: 10.5px; }
@@ -418,7 +419,8 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .cal-sub { font-size: 10px; color: var(--text-3); line-height: 1.25; }
 .cal-note { margin-top: 10px; font-size: 11.5px; color: var(--text-3); }
 @media (max-width: 640px) {
-  .cal-section { padding: 14px 10px; }
+  .cal-section { padding: 14px 10px; min-height: 520px; }
+  .home-sidebar .cal-grid { min-height: 335px; }
   .cal-cell { min-height: 54px; padding: 4px 3px; }
   .cal-pct { font-size: 10.5px; }
   .cal-sub { font-size: 9px; }
@@ -870,6 +872,113 @@ def build():
             day_cal_data = {}
     day_cal_json = json.dumps(day_cal_data, ensure_ascii=False)
 
+    def _ssr_swing_cal(data_map: dict):
+        keys = sorted(data_map.keys())
+        init_dt = keys[-1] if keys else datetime.date.today().isoformat()
+        y, m = int(init_dt[:4]), int(init_dt[5:7])
+        prefix = f"{y}-{m:02d}-"
+        days = wins = losses = 0
+        sum_pct = 0.0
+        sum_pnl = 0
+        for dt, v in data_map.items():
+            if not dt.startswith(prefix):
+                continue
+            days += 1
+            sum_pct += float(v.get("avg_net_pct") or 0)
+            sum_pnl += int(v.get("top2_pnl") or 0)
+            wins += int(v.get("win_cnt") or 0)
+            losses += int(v.get("loss_cnt") or 0)
+        avg_pct = (sum_pct / days) if days else 0.0
+        tot_cnt = wins + losses
+        wr = f"{(wins / tot_cnt * 100):.1f}" if tot_cnt else "0.0"
+        avg_cls = "pos" if avg_pct > 0 else ("neg" if avg_pct < 0 else "flat")
+        pnl_cls = "pos" if sum_pnl > 0 else ("neg" if sum_pnl < 0 else "flat")
+        kpis_html = (
+            f'<div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">{days}일 · {wr}%</div></div>'
+            f'<div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v {avg_cls}">{("+" if avg_pct > 0 else "")}{avg_pct:.2f}%</div></div>'
+            f'<div class="cal-kpi"><div class="k">상위2종목 손익</div><div class="v {pnl_cls}">{("+" if sum_pnl > 0 else "")}{sum_pnl:,}원</div></div>'
+        )
+        dows = ["일", "월", "화", "수", "목", "금", "토"]
+        grid = [f'<div class="cal-dow {"sun" if i == 0 else ("sat" if i == 6 else "")}">{d}</div>' for i, d in enumerate(dows)]
+        first_dow = (datetime.date(y, m, 1).weekday() + 1) % 7
+        last_day = calendar.monthrange(y, m)[1]
+        grid.extend(['<div class="cal-cell empty"></div>'] * first_dow)
+        for day in range(1, last_day + 1):
+            rec = data_map.get(f"{prefix}{day:02d}")
+            if not rec:
+                grid.append(f'<div class="cal-cell"><div class="cal-day">{day}</div></div>')
+            else:
+                pct = float(rec.get("avg_net_pct") or 0)
+                cls = "pos" if pct > 0 else ("neg" if pct < 0 else "flat")
+                pct_str = f'{"+" if pct > 0 else ""}{pct:.2f}%'
+                pnl_val = int(rec.get("top2_pnl") or 0)
+                pnl_k = f'{"+" if pnl_val > 0 else ""}{round(pnl_val / 1000):,}k'
+                grid.append(
+                    f'<div class="cal-cell {cls}">'
+                    f'<div class="cal-day">{day}</div>'
+                    f'<div class="cal-pct">{pct_str}</div>'
+                    f'<div class="cal-sub">{pnl_k} · {int(rec.get("win_cnt") or 0)}승{int(rec.get("loss_cnt") or 0)}패</div>'
+                    f'</div>'
+                )
+        return f"{y}년 {m}월", kpis_html, "".join(grid)
+
+    def _ssr_daybot_cal(data_map: dict):
+        keys = sorted(data_map.keys())
+        init_dt = keys[-1] if keys else datetime.date.today().isoformat()
+        y, m = int(init_dt[:4]), int(init_dt[5:7])
+        prefix = f"{y}-{m:02d}-"
+        rec_days = traded_days = total_signals = wins = losses = bes = sit_outs = 0
+        sum_pct = 0.0
+        for dt, v in data_map.items():
+            if not dt.startswith(prefix):
+                continue
+            rec_days += 1
+            tot = int(v.get("total") or 0)
+            total_signals += tot
+            if tot > 0:
+                traded_days += 1
+                sum_pct += float(v.get("avg_net_pct") or 0)
+            else:
+                sit_outs += 1
+            wins += int(v.get("win_cnt") or 0)
+            losses += int(v.get("loss_cnt") or 0)
+            bes += int(v.get("be_cnt") or 0)
+        avg_pct = (sum_pct / traded_days) if traded_days else 0.0
+        avg_cls = "pos" if avg_pct > 0 else ("neg" if avg_pct < 0 else "flat")
+        kpis_html = (
+            f'<div class="cal-kpi"><div class="k">관찰 / 포착</div><div class="v">{rec_days}일 · {total_signals}건</div></div>'
+            f'<div class="cal-kpi"><div class="k">가상 전적 / 관망</div><div class="v">{wins}승{losses}패 · {sit_outs}관망</div></div>'
+            f'<div class="cal-kpi"><div class="k">가상 평균 등락</div><div class="v {avg_cls}">{("+" if avg_pct > 0 else "")}{avg_pct:.2f}%</div></div>'
+        )
+        dows = ["일", "월", "화", "수", "목", "금", "토"]
+        grid = [f'<div class="cal-dow {"sun" if i == 0 else ("sat" if i == 6 else "")}">{d}</div>' for i, d in enumerate(dows)]
+        first_dow = (datetime.date(y, m, 1).weekday() + 1) % 7
+        last_day = calendar.monthrange(y, m)[1]
+        grid.extend(['<div class="cal-cell empty"></div>'] * first_dow)
+        for day in range(1, last_day + 1):
+            rec = data_map.get(f"{prefix}{day:02d}")
+            if not rec:
+                grid.append(f'<div class="cal-cell"><div class="cal-day">{day}</div></div>')
+            elif int(rec.get("total") or 0) == 0:
+                grid.append(f'<div class="cal-cell flat"><div class="cal-day">{day}</div><div class="cal-pct">관망</div><div class="cal-sub">필터차단</div></div>')
+            else:
+                pct = float(rec.get("avg_net_pct") or 0)
+                cls = "pos" if pct > 0 else ("neg" if pct < 0 else "flat")
+                pct_str = f'{"+" if pct > 0 else ""}{pct:.2f}%'
+                wc, lc, bc, tc = int(rec.get("win_cnt") or 0), int(rec.get("loss_cnt") or 0), int(rec.get("be_cnt") or 0), int(rec.get("total") or 0)
+                sub_str = f"{bc}본절" if (wc == 0 and lc == 0 and bc > 0) else f"{tc}건 · {wc}승{lc}패"
+                grid.append(
+                    f'<div class="cal-cell {cls}">'
+                    f'<div class="cal-day">{day}</div>'
+                    f'<div class="cal-pct">{pct_str}</div>'
+                    f'<div class="cal-sub">{sub_str}</div>'
+                    f'</div>'
+                )
+        return f"{y}년 {m}월", kpis_html, "".join(grid)
+
+    ssr_swing_lbl, ssr_swing_kpis, ssr_swing_grid = _ssr_swing_cal(cal_data)
+    ssr_day_lbl, ssr_day_kpis, ssr_day_grid = _ssr_daybot_cal(day_cal_data)
+
     cal_html = f"""
     <section class="cal-section" id="pnl-calendar">
       <div class="cal-tabs" role="tablist">
@@ -882,12 +991,12 @@ def build():
           <h2>종가배팅 수익률 달력</h2>
           <div class="cal-nav">
             <button onclick="shiftCalMonth(-1)" type="button">&lt;</button>
-            <span class="cal-month-lbl" id="cal-month-lbl">-</span>
+            <span class="cal-month-lbl" id="cal-month-lbl">{ssr_swing_lbl}</span>
             <button onclick="shiftCalMonth(1)" type="button">&gt;</button>
           </div>
         </div>
-        <div class="cal-kpis" id="cal-kpis"></div>
-        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-kpis" id="cal-kpis">{ssr_swing_kpis}</div>
+        <div class="cal-grid" id="cal-grid">{ssr_swing_grid}</div>
         <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
       </div>
 
@@ -900,12 +1009,12 @@ def build():
           <h2>단타 시그널 실험</h2>
           <div class="cal-nav">
             <button onclick="shiftDaybotCalMonth(-1)" type="button">&lt;</button>
-            <span class="cal-month-lbl" id="daybot-cal-month-lbl">-</span>
+            <span class="cal-month-lbl" id="daybot-cal-month-lbl">{ssr_day_lbl}</span>
             <button onclick="shiftDaybotCalMonth(1)" type="button">&gt;</button>
           </div>
         </div>
-        <div class="cal-kpis" id="daybot-cal-kpis"></div>
-        <div class="cal-grid" id="daybot-cal-grid"></div>
+        <div class="cal-kpis" id="daybot-cal-kpis">{ssr_day_kpis}</div>
+        <div class="cal-grid" id="daybot-cal-grid">{ssr_day_grid}</div>
         <div class="cal-note">※ 실제 매수 없이 장중 신호 포착·지수 필터(관망) 작동 여부만 가상 추적합니다. (매일 장 마감 15:30 자동 갱신)</div>
       </div>
     </section>
@@ -1052,8 +1161,7 @@ def build():
       }}
       document.getElementById('daybot-cal-grid').innerHTML = html;
     }}
-    renderCalendar();
-    renderDaybotCalendar();
+    // Initial month HTML is pre-rendered statically at build time for zero CLS.
     </script>
     """
 
