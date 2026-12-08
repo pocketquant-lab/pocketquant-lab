@@ -494,115 +494,195 @@ footer.site-footer {
 
 
 def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = "", category: str = "backtest"):
-    """Generate a crisp split-layout 1200x630 PNG OpenGraph card with zero text/graphic overlap."""
+    """Generate a high-contrast, scroll-stopping 1200x630 fintech/quant OG thumbnail with highlighted metrics."""
     try:
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image, ImageDraw, ImageFont, ImageFilter
     except ImportError:
         return False
 
     W, H = 1200, 630
     palettes = {
         "review": {
-            "bg": "#ffffff", "frame": "#0f172a", "accent": "#059669",
-            "pill_bg": "#ecfdf5", "pill_fg": "#047857", "pill_bd": "#a7f3d0",
-            "panel_bg": "#f0fdf4", "panel_bd": "#bbf7d0",
-            "title": "#0f172a", "sub": "#475569",
-            "grid": "#d1fae5", "motif": "#a7f3d0", "motif_line": "#059669",
+            "glow": (16, 185, 129),      # Emerald neon
+            "glow2": (56, 189, 248),     # Cyan secondary
+            "accent": "#10b981",
+            "accent_hi": "#34d399",
+            "num_hi": "#fde047",         # Electric gold for numbers/metrics
+            "pill_bg": "#059669",
+            "tag_en": "LIVE REVIEW",
         },
         "backtest": {
-            "bg": "#ffffff", "frame": "#0f172a", "accent": "#2563eb",
-            "pill_bg": "#eff6ff", "pill_fg": "#1d4ed8", "pill_bd": "#bfdbfe",
-            "panel_bg": "#f8fafc", "panel_bd": "#dbeafe",
-            "title": "#0f172a", "sub": "#475569",
-            "grid": "#dbeafe", "motif": "#bfdbfe", "motif_line": "#2563eb",
+            "glow": (59, 130, 246),      # Electric royal blue
+            "glow2": (99, 102, 241),     # Indigo secondary
+            "accent": "#3b82f6",
+            "accent_hi": "#60a5fa",
+            "num_hi": "#fde047",
+            "pill_bg": "#2563eb",
+            "tag_en": "BACKTEST LAB",
         },
         "automation": {
-            "bg": "#ffffff", "frame": "#0f172a", "accent": "#7c3aed",
-            "pill_bg": "#f5f3ff", "pill_fg": "#6d28d9", "pill_bd": "#ddd6fe",
-            "panel_bg": "#faf5ff", "panel_bd": "#e9d5ff",
-            "title": "#0f172a", "sub": "#475569",
-            "grid": "#ede9fe", "motif": "#ddd6fe", "motif_line": "#7c3aed",
+            "glow": (168, 85, 247),      # Vivid violet
+            "glow2": (236, 72, 153),     # Magenta secondary
+            "accent": "#a855f7",
+            "accent_hi": "#c084fc",
+            "num_hi": "#fde047",
+            "pill_bg": "#7c3aed",
+            "tag_en": "AI AUTOMATION",
         },
         "home": {
-            "bg": "#0f172a", "frame": "#2563eb", "accent": "#38bdf8",
-            "pill_bg": "#1e293b", "pill_fg": "#38bdf8", "pill_bd": "#334155",
-            "panel_bg": "#1e293b", "panel_bd": "#334155",
-            "title": "#f8fafc", "sub": "#cbd5e1",
-            "grid": "#334155", "motif": "#1d4ed8", "motif_line": "#38bdf8",
+            "glow": (37, 99, 235),
+            "glow2": (16, 185, 129),
+            "accent": "#38bdf8",
+            "accent_hi": "#7dd3fc",
+            "num_hi": "#fde047",
+            "pill_bg": "#0284c7",
+            "tag_en": "QUANT DATA LAB",
         },
     }
     pal = palettes.get(category, palettes["backtest"])
-    is_dark = (category == "home")
 
-    img = Image.new("RGB", (W, H), pal["bg"])
+    # 1) Deep carbon-obsidian canvas with smooth gradient + luminous radial spotlights
+    base = Image.new("RGBA", (W, H), (7, 11, 22, 255))
+    bdraw = ImageDraw.Draw(base)
+    for y in range(H):
+        t = y / H
+        r = int(7 + 8 * t)
+        g = int(11 + 11 * t)
+        b = int(22 + 18 * t)
+        bdraw.line([(0, y), (W, y)], fill=(r, g, b, 255))
+
+    # Glowing aura layer (blurred for smooth cinema-grade spotlight)
+    aura = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    adraw = ImageDraw.Draw(aura)
+    gr, gg, gb = pal["glow"]
+    g2r, g2g, g2b = pal["glow2"]
+    adraw.ellipse([(760, -120), (1320, 440)], fill=(gr, gg, gb, 115))
+    adraw.ellipse([(-140, 360), (420, 760)], fill=(g2r, g2g, g2b, 65))
+    aura = aura.filter(ImageFilter.GaussianBlur(radius=95))
+    base = Image.alpha_composite(base, aura)
+
+    # Subtle cyber quant grid overlay
+    grid_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(grid_layer)
+    for gx in range(0, W, 60):
+        gdraw.line([(gx, 0), (gx, H)], fill=(148, 163, 184, 18), width=1)
+    for gy in range(0, H, 60):
+        gdraw.line([(0, gy), (W, gy)], fill=(148, 163, 184, 18), width=1)
+    base = Image.alpha_composite(base, grid_layer)
+
+    # Right-side glassmorphic quant card (x: 840..1136, y: 120..478)
+    card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    cdraw = ImageDraw.Draw(card_layer)
+    px0, py0, px1, py1 = 840, 118, 1136, 476
+    cdraw.rounded_rectangle([(px0, py0), (px1, py1)], radius=24, fill=(15, 23, 42, 205), outline=(gr, gg, gb, 175), width=2)
+    # Top glowing terminal bar inside card
+    cdraw.rounded_rectangle([(px0 + 18, py0 + 18), (px1 - 18, py0 + 52)], radius=10, fill=(30, 41, 59, 210))
+    cdraw.ellipse([(px0 + 32, py0 + 29), (px0 + 42, py0 + 39)], fill=(244, 63, 94, 240))
+    cdraw.ellipse([(px0 + 50, py0 + 29), (px0 + 60, py0 + 39)], fill=(250, 204, 21, 240))
+    cdraw.ellipse([(px0 + 68, py0 + 29), (px0 + 78, py0 + 39)], fill=(16, 185, 129, 240))
+    base = Image.alpha_composite(base, card_layer)
+
+    img = base.convert("RGB")
     draw = ImageDraw.Draw(img)
 
-    # Top & bottom brand accent bars
-    draw.rectangle([(0, 0), (W, 14)], fill=pal["accent"])
-    draw.rectangle([(0, H - 10), (W, H)], fill=pal["frame"])
-
-    # Dedicated right-side visual card (x: 845..1132, y: 150..465) — 100% separated from left text column
-    px0, py0, px1, py1 = 845, 150, 1132, 465
-    draw.rounded_rectangle([(px0, py0), (px1, py1)], radius=22, fill=pal["panel_bg"], outline=pal["panel_bd"], width=2)
-    for gx in range(px0 + 26, px1 - 16, 32):
-        for gy in range(py0 + 26, py1 - 16, 32):
-            draw.ellipse([(gx - 2, gy - 2), (gx + 2, gy + 2)], fill=pal["grid"])
-
-    if category == "backtest":
-        bars = [
-            (px0 + 34, py1 - 95, px0 + 68, py1 - 42),
-            (px0 + 82, py1 - 145, px0 + 116, py1 - 42),
-            (px0 + 130, py1 - 210, px0 + 164, py1 - 42),
-            (px0 + 178, py1 - 125, px0 + 212, py1 - 42),
-            (px0 + 226, py1 - 250, px0 + 260, py1 - 42),
-        ]
-        for idx_b, (x0, y0, x1, y1) in enumerate(bars):
-            fill_c = pal["motif_line"] if idx_b == 4 else pal["motif"]
-            draw.rounded_rectangle([(x0, y0), (x1, y1)], radius=8, fill=fill_c)
-        draw.line([(px0 + 24, py1 - 42), (px1 - 24, py1 - 42)], fill=pal["motif_line"], width=3)
-    elif category == "review":
-        pts = [
-            (px0 + 30, py1 - 75),
-            (px0 + 78, py1 - 115),
-            (px0 + 122, py1 - 95),
-            (px0 + 168, py1 - 175),
-            (px0 + 212, py1 - 155),
-            (px0 + 258, py1 - 235),
-        ]
-        draw.polygon(pts + [(px0 + 258, py1 - 42), (px0 + 30, py1 - 42)], fill=pal["motif"])
-        draw.line(pts, fill=pal["motif_line"], width=5)
-        for px, py in (pts[0], pts[3], pts[-1]):
-            draw.ellipse([(px - 8, py - 8), (px + 8, py + 8)], fill=pal["accent"], outline=pal["bg"], width=2)
-    else:
-        # automation / home: clean 3-node pipeline graphic centered inside right panel
-        b1 = (px0 + 34, py0 + 52, px0 + 132, py0 + 110)
-        b2 = (px0 + 154, py0 + 52, px0 + 252, py0 + 110)
-        b3 = (px0 + 64, py0 + 176, px0 + 222, py0 + 242)
-        draw.line([(px0 + 83, py0 + 110), (px0 + 125, py0 + 176)], fill=pal["motif_line"], width=4)
-        draw.line([(px0 + 203, py0 + 110), (px0 + 162, py0 + 176)], fill=pal["motif_line"], width=4)
-        for bx in (b1, b2):
-            draw.rounded_rectangle([(bx[0], bx[1]), (bx[2], bx[3])], radius=14, fill=pal["motif"], outline=pal["motif_line"], width=2)
-        draw.rounded_rectangle([(b3[0], b3[1]), (b3[2], b3[3])], radius=16, fill=pal["motif_line"])
+    # Vivid top accent stripe
+    draw.rectangle([(0, 0), (W, 10)], fill=pal["accent"])
 
     font_file = os.path.join(ROOT, "fonts", "NanumGothicBold.ttf")
-    f_cat = ImageFont.truetype(font_file, 24)
-    f_title = ImageFont.truetype(font_file, 46)
+    f_cat = ImageFont.truetype(font_file, 25)
+    f_en = ImageFont.truetype(font_file, 16)
+    f_title = ImageFont.truetype(font_file, 48)
     f_sub = ImageFont.truetype(font_file, 22)
-    f_brand = ImageFont.truetype(font_file, 27)
-    f_badge = ImageFont.truetype(font_file, 23)
+    f_brand = ImageFont.truetype(font_file, 26)
+    f_cta = ImageFont.truetype(font_file, 21)
 
-    # Top-left Category Pill
+    # Terminal header label inside right card
+    draw.text((px0 + 92, py0 + 25), pal["tag_en"], fill="#94a3b8", font=f_en)
+
+    # Draw vivid category visual inside right card (y: py0+70 .. py1-30)
+    if category == "review":
+        # Luminous Korean candlesticks + glowing upward trendline
+        candles = [
+            (px0 + 40, py1 - 105, py1 - 155, py1 - 80, py1 - 170, False),
+            (px0 + 78, py1 - 140, py1 - 185, py1 - 125, py1 - 205, True),
+            (px0 + 116, py1 - 175, py1 - 150, py1 - 135, py1 - 195, False),
+            (px0 + 154, py1 - 165, py1 - 230, py1 - 150, py1 - 248, True),
+            (px0 + 192, py1 - 220, py1 - 200, py1 - 188, py1 - 238, False),
+            (px0 + 230, py1 - 210, py1 - 290, py1 - 198, py1 - 310, True),
+        ]
+        for cx, o, c, lo, hi, up in candles:
+            col = "#f43f5e" if up else "#38bdf8"
+            draw.line([(cx + 12, hi), (cx + 12, lo)], fill=col, width=3)
+            draw.rounded_rectangle([(cx, min(o, c)), (cx + 24, max(o, c))], radius=4, fill=col)
+        # Neon emerald trend curve
+        pts = [(px0 + 52, py1 - 120), (px0 + 90, py1 - 162), (px0 + 128, py1 - 155), (px0 + 166, py1 - 218), (px0 + 204, py1 - 205), (px0 + 242, py1 - 285)]
+        draw.line(pts, fill="#34d399", width=4)
+        draw.ellipse([(pts[-1][0] - 8, pts[-1][1] - 8), (pts[-1][0] + 8, pts[-1][1] + 8)], fill="#fde047", outline="#064e3b", width=2)
+        _lbl = "LIVE PNL  |  VERIFIED"
+        _lw = draw.textlength(_lbl, font=f_en)
+        draw.text((px0 + (px1 - px0 - _lw) / 2, py1 - 46), _lbl, fill="#34d399", font=f_en)
+    elif category == "backtest":
+        # High-contrast comparison bars (negative cyan vs breakout gold) with clean bottom margin
+        mid_y = py0 + 196
+        draw.line([(px0 + 24, mid_y), (px1 - 24, mid_y)], fill="#475569", width=2)
+        bars = [
+            (px0 + 36, mid_y, mid_y + 52, "#38bdf8"),
+            (px0 + 82, mid_y, mid_y + 78, "#38bdf8"),
+            (px0 + 128, mid_y, mid_y + 38, "#38bdf8"),
+            (px0 + 174, mid_y - 48, mid_y, "#60a5fa"),
+            (px0 + 220, mid_y - 108, mid_y, "#fde047"),
+        ]
+        for bx, y0, y1, col in bars:
+            draw.rounded_rectangle([(bx, y0), (bx + 32, y1)], radius=6, fill=col)
+        _lbl = "DATA BACKTEST  |  1M BARS"
+        _lw = draw.textlength(_lbl, font=f_en)
+        draw.text((px0 + (px1 - px0 - _lw) / 2, py1 - 46), _lbl, fill="#60a5fa", font=f_en)
+    elif category == "home":
+        # Rising quant equity curve with glowing milestones
+        pts = [
+            (px0 + 34, py1 - 92),
+            (px0 + 84, py1 - 118),
+            (px0 + 132, py1 - 104),
+            (px0 + 186, py1 - 168),
+            (px0 + 226, py1 - 156),
+            (px0 + 262, py1 - 224),
+        ]
+        for gy in (py0 + 110, py0 + 170, py0 + 230, py0 + 290):
+            draw.line([(px0 + 24, gy), (px1 - 24, gy)], fill="#1e293b", width=1)
+        draw.line(pts, fill="#38bdf8", width=5, joint="curve")
+        for px, py in pts[:-1]:
+            draw.ellipse([(px - 5, py - 5), (px + 5, py + 5)], fill="#34d399")
+        draw.ellipse([(pts[-1][0] - 8, pts[-1][1] - 8), (pts[-1][0] + 8, pts[-1][1] + 8)], fill="#fde047", outline="#0c4a6e", width=2)
+        _lbl = "QUANT DATA  |  AUTO LAB"
+        _lw = draw.textlength(_lbl, font=f_en)
+        draw.text((px0 + (px1 - px0 - _lw) / 2, py1 - 46), _lbl, fill="#7dd3fc", font=f_en)
+    else:
+        # Vivid neon AI workflow pipeline with exact centered labels
+        draw.line([(px0 + 85, py0 + 146), (px0 + 148, py0 + 206)], fill="#c084fc", width=4)
+        draw.line([(px0 + 211, py0 + 146), (px0 + 148, py0 + 206)], fill="#f472b6", width=4)
+        draw.rounded_rectangle([(px0 + 30, py0 + 86), (px0 + 140, py0 + 146)], radius=14, fill="#3b0764", outline="#c084fc", width=2)
+        draw.rounded_rectangle([(px0 + 156, py0 + 86), (px0 + 266, py0 + 146)], radius=14, fill="#4c0519", outline="#f472b6", width=2)
+        draw.rounded_rectangle([(px0 + 48, py0 + 206), (px0 + 248, py0 + 274)], radius=16, fill="#7c3aed", outline="#fde047", width=2)
+        for cx, cy, txt, col in [
+            (px0 + 85, py0 + 116, "AI PLAN", "#e9d5ff"),
+            (px0 + 211, py0 + 116, "PYTHON", "#fbcfe8"),
+            (px0 + 148, py0 + 240, "AUTO DEPLOY", "#fde047"),
+        ]:
+            bb = draw.textbbox((0, 0), txt, font=f_en)
+            tw, th = bb[2] - bb[0], bb[3] - bb[1]
+            draw.text((cx - tw / 2, cy - th / 2 - bb[1]), txt, fill=col, font=f_en)
+        _lbl = "24H BOT  |  WORKFLOW"
+        _lw = draw.textlength(_lbl, font=f_en)
+        draw.text((px0 + (px1 - px0 - _lw) / 2, py1 - 46), _lbl, fill="#c084fc", font=f_en)
+
+    # Top-left bright neon Category Pill
     pill_txt = cat_label or "PocketQuant"
     bbox = draw.textbbox((0, 0), pill_txt, font=f_cat)
-    pw = (bbox[2] - bbox[0]) + 42
-    draw.rounded_rectangle([(68, 62), (68 + pw, 114)], radius=26, fill=pal["pill_bg"], outline=pal["pill_bd"], width=2)
-    draw.text((89, 74), pill_txt, fill=pal["pill_fg"], font=f_cat)
+    pw = (bbox[2] - bbox[0]) + 46
+    draw.rounded_rectangle([(64, 58), (64 + pw, 110)], radius=26, fill=pal["pill_bg"])
+    draw.text((87, 70), pill_txt, fill="#ffffff", font=f_cat)
 
-    # Top-right PQ monogram (cleanly above the right visual panel)
-    draw.rounded_rectangle([(W - 142, 60), (W - 68, 116)], radius=14, fill=pal["frame"])
-    draw.text((W - 121, 75), "PQ", fill="#ffffff", font=f_badge)
-
-    # Wrap title strictly within left column (max_w = 735px -> zero overlap with x=845 right panel!)
+    # Left title column (max_w = 735px) with automatic Electric Gold highlight on numbers/metrics!
     max_w = 735
     def wrap_lines(txt, font_obj):
         out = []
@@ -621,30 +701,45 @@ def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = "
 
     lines = wrap_lines(title, f_title)
     if len(lines) > 3:
-        f_title = ImageFont.truetype(font_file, 40)
+        f_title = ImageFont.truetype(font_file, 42)
         lines = wrap_lines(title, f_title)
     if len(lines) > 4:
-        f_title = ImageFont.truetype(font_file, 36)
+        f_title = ImageFont.truetype(font_file, 37)
         lines = wrap_lines(title, f_title)
     lines = lines[:4]
 
     line_h = int(f_title.size * 1.44)
     total_h = len(lines) * line_h
-    y_pos = 160 + max(0, (255 - total_h) // 2)
+    y_pos = 148 + max(0, (268 - total_h) // 2)
+
+    import re as _re
     for ln in lines:
-        draw.text((68, y_pos), ln, fill=pal["title"], font=f_title)
+        x_cur = 64
+        tokens = ln.split(" ")
+        for idx_t, tok in enumerate(tokens):
+            # Highlight eye-catching tokens containing digits/%, key AI tool names, or strong contrast words
+            is_hi = bool(_re.search(r"(\d|%|Antigravity|GCP|WebSocket|REST|API|피클플러스)", tok)) and not bool(_re.match(r"^\(\d{2}\.\d{2}\)$", tok))
+            tok_col = pal["num_hi"] if is_hi else "#ffffff"
+            piece = tok + (" " if idx_t + 1 < len(tokens) else "")
+            # Subtle drop shadow for crisp punch
+            draw.text((x_cur + 2, y_pos + 2), piece, fill="#020617", font=f_title)
+            draw.text((x_cur, y_pos), piece, fill=tok_col, font=f_title)
+            x_cur += draw.textlength(piece, font=f_title)
         y_pos += line_h
 
     if subtitle:
-        draw.text((68, 442), subtitle[:48], fill=pal["sub"], font=f_sub)
+        draw.text((64, 444), subtitle[:46], fill="#94a3b8", font=f_sub)
 
-    # Bottom divider & brand bar
-    div_col = "#334155" if is_dark else "#e2e8f0"
-    draw.rectangle([(68, 504), (W - 68, 506)], fill=div_col)
-    draw.text((68, 536), "PocketQuant  |  포켓퀀트", fill=pal["title"], font=f_brand)
+    # Bottom footer bar
+    draw.rectangle([(64, 504), (W - 64, 506)], fill="#1e293b")
+    draw.rounded_rectangle([(64, 526), (118, 574)], radius=12, fill=pal["accent"])
+    draw.text((74, 538), "PQ", fill="#060913", font=f_cta)
+    draw.text((134, 535), "PocketQuant  |  포켓퀀트", fill="#f8fafc", font=f_brand)
+
     dom_txt = SITE["base_url"].replace("https://", "")
-    dw = draw.textlength(dom_txt, font=f_brand)
-    draw.text((W - 68 - dw, 536), dom_txt, fill=pal["accent"], font=f_brand)
+    dw = draw.textlength(dom_txt, font=f_cta)
+    draw.rounded_rectangle([(W - 64 - dw - 44, 528), (W - 64, 574)], radius=23, fill="#1e293b", outline=pal["accent"], width=2)
+    draw.text((W - 64 - dw - 22, 539), dom_txt, fill=pal["accent_hi"], font=f_cta)
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     img.save(out_path, "PNG", optimize=True)
@@ -929,7 +1024,7 @@ def build():
                     for q, a in p["faqs"]
                 ],
             })
-        og_ver = hashlib.md5(f"v3|{p['category']}|{p['title']}".encode("utf-8")).hexdigest()[:8]
+        og_ver = hashlib.md5(f"v5|{p['category']}|{p['title']}".encode("utf-8")).hexdigest()[:8]
         og_rel = f"images/og-{p['slug']}-{og_ver}.png"
         og_sub = f"{cat_info['label']}  |  AI·파이썬 퀀트 자동화 데이터 실험실"
         og_ok = generate_og_png(os.path.join(DIST_DIR, og_rel), p["title"], cat_info["label"], og_sub, category=p["category"])
@@ -1314,7 +1409,7 @@ def build():
         "url": SITE["base_url"],
         "description": SITE["description"],
     }]
-    home_ver = hashlib.md5(f"v3|home|{SITE['tagline']}".encode("utf-8")).hexdigest()[:8]
+    home_ver = hashlib.md5(f"v5|home|{SITE['tagline']}".encode("utf-8")).hexdigest()[:8]
     home_og_rel = f"images/og-home-{home_ver}.png"
     home_og_ok = generate_og_png(os.path.join(DIST_DIR, home_og_rel), f"{SITE['name']} ({SITE['name_ko']})", "AI·파이썬 퀀트 실험실", SITE["tagline"], category="home")
     home_og_url = f"{SITE['base_url']}/{home_og_rel}" if home_og_ok else ""
