@@ -216,6 +216,7 @@ CSS = """
   --radius: 12px;
 }
 * { box-sizing: border-box; }
+html { overflow-y: scroll; scrollbar-gutter: stable; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -586,7 +587,7 @@ def layout_html(title: str, description: str, body: str, canonical: str, ld_json
   {f'<meta property="og:image" content="{html.escape(og_image)}" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />' if og_image else ''}
   <meta name="twitter:card" content="summary_large_image" />
   {f'<meta name="twitter:image" content="{html.escape(og_image)}" />' if og_image else ''}
-  <link rel="stylesheet" href="/style.css" />
+  <style>{re.sub(r"\s+", " ", CSS).strip()}</style>
   {ads_head}
   {ld_scripts}
 </head>
@@ -637,6 +638,13 @@ def build():
     if os.path.exists(IMAGES_DIR):
         shutil.copytree(IMAGES_DIR, os.path.join(DIST_DIR, "images"), dirs_exist_ok=True)
     write_file("style.css", CSS.strip())
+    write_file("_headers", (
+        "/images/*\n"
+        "  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n"
+        "/style.css\n"
+        "  Cache-Control: public, max-age=86400\n"
+    ))
+
 
     posts = []
     for fname in sorted(os.listdir(POSTS_DIR), reverse=True):
