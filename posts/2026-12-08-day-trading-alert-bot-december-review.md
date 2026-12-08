@@ -1,5 +1,5 @@
 ---
-title: "[2026.12.08] 단타 알림봇 12월 결산 복기: 종가베팅과 다른 장중 봇, 지표를 검증하며 성장하는 과정"
+title: "단타 알림봇 12월 결산 복기: 종가베팅과 다른 장중 봇, 지표를 검증하며 성장하는 과정 (12.08)"
 slug: "day-trading-alert-bot-december-review"
 date: "2026-12-08"
 category: "review"
