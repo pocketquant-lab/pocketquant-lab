@@ -455,6 +455,22 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .related-card .rc-cat { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
 .related-card .rc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
 .related-card .rc-date { font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
+.post-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin: 28px 0 24px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.post-nav-card {
+  display: flex; flex-direction: column; justify-content: center; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; color: inherit; transition: border-color .15s, background .15s;
+}
+.post-nav-card:hover { border-color: #93c5fd; background: #f8fafc; text-decoration: none; }
+.post-nav-card.next { text-align: right; }
+.post-nav-card.empty { background: var(--bg-soft); border-style: dashed; color: var(--text-3); pointer-events: none; }
+.post-nav-label { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+.post-nav-card.empty .post-nav-label { color: var(--text-3); }
+.post-nav-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.post-nav-card.empty .post-nav-title { font-weight: 500; color: var(--text-3); }
 
 footer.site-footer {
   border-top: 1px solid var(--border); background: var(--bg-soft);
@@ -466,6 +482,8 @@ footer.site-footer {
   .hero h1 { font-size: 22px; }
   article.post h1 { font-size: 23px; }
   article.post p { font-size: 15.5px; }
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav-card.next { text-align: left; }
 }
 """
 
@@ -639,14 +657,39 @@ def build():
         plain_txt = re.sub(r"<[^>]+>", "", plain_txt)
         plain_txt = re.sub(r"[#*>`|\-_~\s]+", "", plain_txt)
         read_min = max(1, round(len(plain_txt) / 1500))
+        git_ts = 0
+        try:
+            import subprocess as _sp
+            _g = _sp.run(
+                ["git", "log", "--diff-filter=A", "--format=%at", "-n", "1", "--", f"posts/{fname}"],
+                cwd=ROOT, capture_output=True, text=True, timeout=3,
+            ).stdout.strip()
+            if _g.isdigit():
+                git_ts = int(_g)
+        except Exception:
+            pass
+        if not git_ts:
+            git_ts = int(os.path.getmtime(os.path.join(POSTS_DIR, fname)))
         posts.append({
             "slug": slug, "title": title, "date": date, "category": cat,
             "description": desc, "summary": summary, "tags": tags,
             "body_html": body_html, "toc": toc, "faqs": faqs, "read_min": read_min,
-            "url": f"/posts/{slug}/",
+            "url": f"/posts/{slug}/", "filename": fname, "created_ts": git_ts,
         })
 
-    posts.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)
+    posts.sort(key=lambda x: (x["date"], x["created_ts"], x["slug"]), reverse=True)
+
+    # Build per-category chronological (oldest -> newest) prev/next map
+    cat_nav_map = {}
+    for ck in set(x["category"] for x in posts):
+        seq = sorted(
+            [x for x in posts if x["category"] == ck],
+            key=lambda x: (x["date"], x["created_ts"], x["slug"]),
+        )
+        for idx_s, item in enumerate(seq):
+            prev_p = seq[idx_s - 1] if idx_s > 0 else None
+            next_p = seq[idx_s + 1] if idx_s + 1 < len(seq) else None
+            cat_nav_map[item["slug"]] = (prev_p, next_p)
 
     for p in posts:
         cat_info = CATEGORIES.get(p["category"], CATEGORIES["backtest"])
@@ -693,6 +736,38 @@ def build():
         )
         related_html = f'<section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid">{rel_cards}</div></section>' if rel_cards else ""
 
+        prev_p, next_p = cat_nav_map.get(p["slug"], (None, None))
+        cat_lbl = html.escape(cat_info["label"])
+        if prev_p:
+            prev_card = (
+                f'<a class="post-nav-card prev" href="{prev_p["url"]}">'
+                f'<span class="post-nav-label">&larr; 이전 {cat_lbl}</span>'
+                f'<span class="post-nav-title">{html.escape(prev_p["title"])}</span>'
+                f'</a>'
+            )
+        else:
+            prev_card = (
+                f'<div class="post-nav-card prev empty">'
+                f'<span class="post-nav-label">&larr; 이전 {cat_lbl}</span>'
+                f'<span class="post-nav-title">첫 번째 글입니다</span>'
+                f'</div>'
+            )
+        if next_p:
+            next_card = (
+                f'<a class="post-nav-card next" href="{next_p["url"]}">'
+                f'<span class="post-nav-label">다음 {cat_lbl} &rarr;</span>'
+                f'<span class="post-nav-title">{html.escape(next_p["title"])}</span>'
+                f'</a>'
+            )
+        else:
+            next_card = (
+                f'<div class="post-nav-card next empty">'
+                f'<span class="post-nav-label">다음 {cat_lbl} &rarr;</span>'
+                f'<span class="post-nav-title">최신 글입니다</span>'
+                f'</div>'
+            )
+        post_nav_html = f'<nav class="post-nav" aria-label="이전 글과 다음 글">{prev_card}{next_card}</nav>' 
+
         article_html = f"""
         <article class="post">
           {breadcrumb_html}
@@ -709,6 +784,7 @@ def build():
           {toc_html}
           <div class="ad-slot" data-slot="post-top"></div>
           {p['body_html']}
+          {post_nav_html}
           <div class="ad-slot" data-slot="post-bottom"></div>
           {author_box}
           {disclaimer}

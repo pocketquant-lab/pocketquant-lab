@@ -250,6 +250,22 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .related-card .rc-cat { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
 .related-card .rc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
 .related-card .rc-date { font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
+.post-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin: 28px 0 24px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.post-nav-card {
+  display: flex; flex-direction: column; justify-content: center; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; color: inherit; transition: border-color .15s, background .15s;
+}
+.post-nav-card:hover { border-color: #93c5fd; background: #f8fafc; text-decoration: none; }
+.post-nav-card.next { text-align: right; }
+.post-nav-card.empty { background: var(--bg-soft); border-style: dashed; color: var(--text-3); pointer-events: none; }
+.post-nav-label { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+.post-nav-card.empty .post-nav-label { color: var(--text-3); }
+.post-nav-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.post-nav-card.empty .post-nav-title { font-weight: 500; color: var(--text-3); }
 
 footer.site-footer {
   border-top: 1px solid var(--border); background: var(--bg-soft);
@@ -261,4 +277,6 @@ footer.site-footer {
   .hero h1 { font-size: 22px; }
   article.post h1 { font-size: 23px; }
   article.post p { font-size: 15.5px; }
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav-card.next { text-align: left; }
 }
