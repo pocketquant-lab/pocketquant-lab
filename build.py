@@ -638,6 +638,11 @@ def build():
     if os.path.exists(IMAGES_DIR):
         shutil.copytree(IMAGES_DIR, os.path.join(DIST_DIR, "images"), dirs_exist_ok=True)
     write_file("style.css", CSS.strip())
+    idx_key_path = os.path.join(ROOT, "indexnow_key.txt")
+    if os.path.exists(idx_key_path):
+        _ikey = open(idx_key_path, encoding="utf-8").read().strip()
+        if _ikey:
+            write_file(f"{_ikey}.txt", _ikey)
     write_file("_headers", (
         "/images/*\n"
         "  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n"
