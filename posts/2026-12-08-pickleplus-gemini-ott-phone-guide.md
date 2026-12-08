@@ -1,5 +1,5 @@
 ---
-title: "[2026.12.08] AI 저렴하게 쓰는 법: 피클플러스로 제미나이 최대 77% 할인받고 OTT·휴대폰까지 싸게 이용하기"
+title: "AI 저렴하게 쓰는 법: 피클플러스로 제미나이 최대 77% 할인받고 OTT·휴대폰까지 싸게 이용하기"
 slug: "pickleplus-gemini-ott-phone-guide"
 date: "2026-12-08"
 category: "automation"

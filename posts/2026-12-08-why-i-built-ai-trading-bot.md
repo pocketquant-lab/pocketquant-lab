@@ -1,5 +1,5 @@
 ---
-title: "[2026.12.08] AI 자동매매 봇 만들기 도전기: 코딩 0에서 50만 원 손실 딛고 Antigravity까지"
+title: "AI 자동매매 봇 만들기 도전기: 코딩 0에서 50만 원 손실 딛고 Antigravity까지"
 slug: "why-i-built-ai-trading-bot"
 date: "2026-12-08"
 category: "automation"

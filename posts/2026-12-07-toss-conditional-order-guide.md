@@ -1,5 +1,5 @@
 ---
-title: "[2026.12.07] 토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이"
+title: "토스증권 조건주문 하는 법: SINGLE 시장가 손절 vs OCO 익절·손절 동시감시 차이"
 slug: "toss-conditional-order-guide"
 date: "2026-12-07"
 category: "automation"

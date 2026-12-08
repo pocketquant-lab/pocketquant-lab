@@ -1,5 +1,5 @@
 ---
-title: "[2026.12.08] 한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유"
+title: "한국장 단타 백테스트 14개 전수 검증: 10시 30분 이후 전부 마이너스, 전략 하나를 끈 이유"
 slug: "korean-day-trading-14-strategies-backtest"
 date: "2026-12-08"
 category: "backtest"
