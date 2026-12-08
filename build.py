@@ -105,7 +105,25 @@ def md_to_html(md: str):
         if im:
             alt, src = im.group(1).strip(), im.group(2).strip()
             cap = f"<figcaption>{html.escape(alt)}</figcaption>" if alt else ""
-            out.append(f'<figure class="chart-fig"><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy" />{cap}</figure>')
+            dim_attrs = ""
+            if src.startswith("/images/"):
+                img_fs = os.path.join(ROOT, src.lstrip("/"))
+                if os.path.exists(img_fs):
+                    try:
+                        if img_fs.lower().endswith(".svg"):
+                            head = open(img_fs, encoding="utf-8", errors="ignore").read(600)
+                            vb = re.search(r'viewBox="\s*[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*"', head)
+                            if vb:
+                                iw, ih = int(round(float(vb.group(1)))), int(round(float(vb.group(2))))
+                                dim_attrs = f' width="{iw}" height="{ih}" style="aspect-ratio:{iw}/{ih};"'
+                        else:
+                            from PIL import Image
+                            with Image.open(img_fs) as im:
+                                iw, ih = im.size
+                            dim_attrs = f' width="{iw}" height="{ih}" style="aspect-ratio:{iw}/{ih};"'
+                    except Exception:
+                        dim_attrs = ""
+            out.append(f'<figure class="chart-fig"><img src="{html.escape(src)}" alt="{html.escape(alt)}"{dim_attrs} decoding="async" />{cap}</figure>')
             i += 1
             continue
 
@@ -282,7 +300,7 @@ article.post pre {
 }
 article.post pre code { background: none; color: inherit; padding: 0; }
 .chart-fig { margin: 22px 0 26px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: center; }
-.chart-fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.chart-fig img { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .chart-fig figcaption { margin-top: 8px; font-size: 12.5px; color: var(--text-3); }
 .table-wrap { overflow-x: auto; margin: 18px 0 22px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -309,7 +327,7 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-main { min-width: 0; }
 .home-main .post-grid { margin-bottom: 0; }
 .home-sidebar { position: sticky; top: 76px; min-width: 0; }
-.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; }
+.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 460px; contain: layout style; }
 .cal-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   padding: 4px; border-radius: 10px; background: var(--bg-soft);
@@ -339,11 +357,11 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; }
 .home-sidebar .cal-nav { gap: 5px; }
 .home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; }
-.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; }
+.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 50px; }
 .home-sidebar .cal-kpi { padding: 8px 4px; }
 .home-sidebar .cal-kpi .k { font-size: 10px; }
 .home-sidebar .cal-kpi .v { font-size: 12.5px; }
-.home-sidebar .cal-grid { gap: 4px; }
+.home-sidebar .cal-grid { gap: 4px; min-height: 318px; }
 .home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; }
 .home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; }
 .home-sidebar .cal-day { font-size: 10.5px; }

@@ -95,7 +95,7 @@ article.post pre {
 }
 article.post pre code { background: none; color: inherit; padding: 0; }
 .chart-fig { margin: 22px 0 26px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: center; }
-.chart-fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.chart-fig img { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .chart-fig figcaption { margin-top: 8px; font-size: 12.5px; color: var(--text-3); }
 .table-wrap { overflow-x: auto; margin: 18px 0 22px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -122,7 +122,7 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-main { min-width: 0; }
 .home-main .post-grid { margin-bottom: 0; }
 .home-sidebar { position: sticky; top: 76px; min-width: 0; }
-.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; }
+.home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 460px; contain: layout style; }
 .cal-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   padding: 4px; border-radius: 10px; background: var(--bg-soft);
@@ -152,11 +152,11 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; }
 .home-sidebar .cal-nav { gap: 5px; }
 .home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; }
-.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; }
+.home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 50px; }
 .home-sidebar .cal-kpi { padding: 8px 4px; }
 .home-sidebar .cal-kpi .k { font-size: 10px; }
 .home-sidebar .cal-kpi .v { font-size: 12.5px; }
-.home-sidebar .cal-grid { gap: 4px; }
+.home-sidebar .cal-grid { gap: 4px; min-height: 318px; }
 .home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; }
 .home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; }
 .home-sidebar .cal-day { font-size: 10.5px; }
