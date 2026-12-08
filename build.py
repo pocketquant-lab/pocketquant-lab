@@ -5,6 +5,7 @@ SEO + GEO (AI Search Optimization): OpenGraph, JSON-LD BlogPosting & FAQPage,
 sitemap.xml, robots.txt, rss.xml, llms.txt, AdSense slots & legal pages.
 """
 import calendar
+import hashlib
 import datetime
 import html
 import json
@@ -492,74 +493,163 @@ footer.site-footer {
 
 
 
-def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = ""):
-    """Generate a crisp 1200x630 PNG OpenGraph thumbnail for Threads/Kakao/Google."""
+def generate_og_png(out_path: str, title: str, cat_label: str, subtitle: str = "", category: str = "backtest"):
+    """Generate a crisp split-layout 1200x630 PNG OpenGraph card with zero text/graphic overlap."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return False
+
     W, H = 1200, 630
-    img = Image.new("RGB", (W, H), "#0f172a")
+    palettes = {
+        "review": {
+            "bg": "#ffffff", "frame": "#0f172a", "accent": "#059669",
+            "pill_bg": "#ecfdf5", "pill_fg": "#047857", "pill_bd": "#a7f3d0",
+            "panel_bg": "#f0fdf4", "panel_bd": "#bbf7d0",
+            "title": "#0f172a", "sub": "#475569",
+            "grid": "#d1fae5", "motif": "#a7f3d0", "motif_line": "#059669",
+        },
+        "backtest": {
+            "bg": "#ffffff", "frame": "#0f172a", "accent": "#2563eb",
+            "pill_bg": "#eff6ff", "pill_fg": "#1d4ed8", "pill_bd": "#bfdbfe",
+            "panel_bg": "#f8fafc", "panel_bd": "#dbeafe",
+            "title": "#0f172a", "sub": "#475569",
+            "grid": "#dbeafe", "motif": "#bfdbfe", "motif_line": "#2563eb",
+        },
+        "automation": {
+            "bg": "#ffffff", "frame": "#0f172a", "accent": "#7c3aed",
+            "pill_bg": "#f5f3ff", "pill_fg": "#6d28d9", "pill_bd": "#ddd6fe",
+            "panel_bg": "#faf5ff", "panel_bd": "#e9d5ff",
+            "title": "#0f172a", "sub": "#475569",
+            "grid": "#ede9fe", "motif": "#ddd6fe", "motif_line": "#7c3aed",
+        },
+        "home": {
+            "bg": "#0f172a", "frame": "#2563eb", "accent": "#38bdf8",
+            "pill_bg": "#1e293b", "pill_fg": "#38bdf8", "pill_bd": "#334155",
+            "panel_bg": "#1e293b", "panel_bd": "#334155",
+            "title": "#f8fafc", "sub": "#cbd5e1",
+            "grid": "#334155", "motif": "#1d4ed8", "motif_line": "#38bdf8",
+        },
+    }
+    pal = palettes.get(category, palettes["backtest"])
+    is_dark = (category == "home")
+
+    img = Image.new("RGB", (W, H), pal["bg"])
     draw = ImageDraw.Draw(img)
 
-    # Subtle vertical dark gradient
-    for y in range(H):
-        r = int(15 + (30 - 15) * (y / H))
-        g = int(23 + (41 - 23) * (y / H))
-        b = int(42 + (59 - 42) * (y / H))
-        draw.line([(0, y), (W, y)], fill=(r, g, b))
+    # Top & bottom brand accent bars
+    draw.rectangle([(0, 0), (W, 14)], fill=pal["accent"])
+    draw.rectangle([(0, H - 10), (W, H)], fill=pal["frame"])
 
-    # Decorative accent glow bar on left & subtle grid line
-    draw.rectangle([(0, 0), (14, H)], fill="#2563eb")
-    draw.rectangle([(72, 515), (W - 72, 517)], fill="#334155")
+    # Dedicated right-side visual card (x: 845..1132, y: 150..465) — 100% separated from left text column
+    px0, py0, px1, py1 = 845, 150, 1132, 465
+    draw.rounded_rectangle([(px0, py0), (px1, py1)], radius=22, fill=pal["panel_bg"], outline=pal["panel_bd"], width=2)
+    for gx in range(px0 + 26, px1 - 16, 32):
+        for gy in range(py0 + 26, py1 - 16, 32):
+            draw.ellipse([(gx - 2, gy - 2), (gx + 2, gy + 2)], fill=pal["grid"])
+
+    if category == "backtest":
+        bars = [
+            (px0 + 34, py1 - 95, px0 + 68, py1 - 42),
+            (px0 + 82, py1 - 145, px0 + 116, py1 - 42),
+            (px0 + 130, py1 - 210, px0 + 164, py1 - 42),
+            (px0 + 178, py1 - 125, px0 + 212, py1 - 42),
+            (px0 + 226, py1 - 250, px0 + 260, py1 - 42),
+        ]
+        for idx_b, (x0, y0, x1, y1) in enumerate(bars):
+            fill_c = pal["motif_line"] if idx_b == 4 else pal["motif"]
+            draw.rounded_rectangle([(x0, y0), (x1, y1)], radius=8, fill=fill_c)
+        draw.line([(px0 + 24, py1 - 42), (px1 - 24, py1 - 42)], fill=pal["motif_line"], width=3)
+    elif category == "review":
+        pts = [
+            (px0 + 30, py1 - 75),
+            (px0 + 78, py1 - 115),
+            (px0 + 122, py1 - 95),
+            (px0 + 168, py1 - 175),
+            (px0 + 212, py1 - 155),
+            (px0 + 258, py1 - 235),
+        ]
+        draw.polygon(pts + [(px0 + 258, py1 - 42), (px0 + 30, py1 - 42)], fill=pal["motif"])
+        draw.line(pts, fill=pal["motif_line"], width=5)
+        for px, py in (pts[0], pts[3], pts[-1]):
+            draw.ellipse([(px - 8, py - 8), (px + 8, py + 8)], fill=pal["accent"], outline=pal["bg"], width=2)
+    else:
+        # automation / home: clean 3-node pipeline graphic centered inside right panel
+        b1 = (px0 + 34, py0 + 52, px0 + 132, py0 + 110)
+        b2 = (px0 + 154, py0 + 52, px0 + 252, py0 + 110)
+        b3 = (px0 + 64, py0 + 176, px0 + 222, py0 + 242)
+        draw.line([(px0 + 83, py0 + 110), (px0 + 125, py0 + 176)], fill=pal["motif_line"], width=4)
+        draw.line([(px0 + 203, py0 + 110), (px0 + 162, py0 + 176)], fill=pal["motif_line"], width=4)
+        for bx in (b1, b2):
+            draw.rounded_rectangle([(bx[0], bx[1]), (bx[2], bx[3])], radius=14, fill=pal["motif"], outline=pal["motif_line"], width=2)
+        draw.rounded_rectangle([(b3[0], b3[1]), (b3[2], b3[3])], radius=16, fill=pal["motif_line"])
 
     font_file = os.path.join(ROOT, "fonts", "NanumGothicBold.ttf")
-    f_cat = ImageFont.truetype(font_file, 26)
-    f_title = ImageFont.truetype(font_file, 52)
-    f_sub = ImageFont.truetype(font_file, 26)
-    f_brand = ImageFont.truetype(font_file, 30)
+    f_cat = ImageFont.truetype(font_file, 24)
+    f_title = ImageFont.truetype(font_file, 46)
+    f_sub = ImageFont.truetype(font_file, 22)
+    f_brand = ImageFont.truetype(font_file, 27)
+    f_badge = ImageFont.truetype(font_file, 23)
 
-    # Category pill
+    # Top-left Category Pill
     pill_txt = cat_label or "PocketQuant"
     bbox = draw.textbbox((0, 0), pill_txt, font=f_cat)
-    pw = (bbox[2] - bbox[0]) + 40
-    draw.rounded_rectangle([(72, 72), (72 + pw, 122)], radius=25, fill="#1d4ed8")
-    draw.text((92, 83), pill_txt, fill="#ffffff", font=f_cat)
+    pw = (bbox[2] - bbox[0]) + 42
+    draw.rounded_rectangle([(68, 62), (68 + pw, 114)], radius=26, fill=pal["pill_bg"], outline=pal["pill_bd"], width=2)
+    draw.text((89, 74), pill_txt, fill=pal["pill_fg"], font=f_cat)
 
-    # Word-wrap Korean/English title cleanly up to 3 lines
-    max_w = W - 150
-    words = title.split(" ")
-    lines = []
-    cur = ""
-    for w in words:
-        cand = (cur + " " + w).strip()
-        if draw.textlength(cand, font=f_title) <= max_w:
-            cur = cand
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    lines = lines[:3]
+    # Top-right PQ monogram (cleanly above the right visual panel)
+    draw.rounded_rectangle([(W - 142, 60), (W - 68, 116)], radius=14, fill=pal["frame"])
+    draw.text((W - 121, 75), "PQ", fill="#ffffff", font=f_badge)
 
-    y_pos = 165 if len(lines) >= 3 else 190
+    # Wrap title strictly within left column (max_w = 735px -> zero overlap with x=845 right panel!)
+    max_w = 735
+    def wrap_lines(txt, font_obj):
+        out = []
+        cur = ""
+        for w in txt.split(" "):
+            cand = (cur + " " + w).strip()
+            if draw.textlength(cand, font=font_obj) <= max_w:
+                cur = cand
+            else:
+                if cur:
+                    out.append(cur)
+                cur = w
+        if cur:
+            out.append(cur)
+        return out
+
+    lines = wrap_lines(title, f_title)
+    if len(lines) > 3:
+        f_title = ImageFont.truetype(font_file, 40)
+        lines = wrap_lines(title, f_title)
+    if len(lines) > 4:
+        f_title = ImageFont.truetype(font_file, 36)
+        lines = wrap_lines(title, f_title)
+    lines = lines[:4]
+
+    line_h = int(f_title.size * 1.44)
+    total_h = len(lines) * line_h
+    y_pos = 160 + max(0, (255 - total_h) // 2)
     for ln in lines:
-        draw.text((72, y_pos), ln, fill="#f8fafc", font=f_title)
-        y_pos += 76
+        draw.text((68, y_pos), ln, fill=pal["title"], font=f_title)
+        y_pos += line_h
 
     if subtitle:
-        draw.text((72, 445), subtitle[:54], fill="#94a3b8", font=f_sub)
+        draw.text((68, 442), subtitle[:48], fill=pal["sub"], font=f_sub)
 
-    # Footer brand + domain
-    draw.text((72, 545), "PocketQuant  |  포켓퀀트", fill="#e2e8f0", font=f_brand)
+    # Bottom divider & brand bar
+    div_col = "#334155" if is_dark else "#e2e8f0"
+    draw.rectangle([(68, 504), (W - 68, 506)], fill=div_col)
+    draw.text((68, 536), "PocketQuant  |  포켓퀀트", fill=pal["title"], font=f_brand)
     dom_txt = SITE["base_url"].replace("https://", "")
     dw = draw.textlength(dom_txt, font=f_brand)
-    draw.text((W - 72 - dw, 545), dom_txt, fill="#60a5fa", font=f_brand)
+    draw.text((W - 68 - dw, 536), dom_txt, fill=pal["accent"], font=f_brand)
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     img.save(out_path, "PNG", optimize=True)
     return True
+
 
 def layout_html(title: str, description: str, body: str, canonical: str, ld_json: list = None, og_image: str = "", wide: bool = False) -> str:
     ads_head = ""
@@ -839,8 +929,10 @@ def build():
                     for q, a in p["faqs"]
                 ],
             })
-        og_rel = f"images/og-{p['slug']}.png"
-        og_ok = generate_og_png(os.path.join(DIST_DIR, og_rel), p["title"], cat_info["label"], f"{p['date']} · AI 자동화 데이터 실험실")
+        og_ver = hashlib.md5(f"v3|{p['category']}|{p['title']}".encode("utf-8")).hexdigest()[:8]
+        og_rel = f"images/og-{p['slug']}-{og_ver}.png"
+        og_sub = f"{cat_info['label']}  |  AI·파이썬 퀀트 자동화 데이터 실험실"
+        og_ok = generate_og_png(os.path.join(DIST_DIR, og_rel), p["title"], cat_info["label"], og_sub, category=p["category"])
         og_url = f"{SITE['base_url']}/{og_rel}" if og_ok else ""
         write_file(f"posts/{p['slug']}/index.html", layout_html(
             f"{p['title']} | {SITE['name']}", p["description"], article_html, canon, ld, og_image=og_url
@@ -1222,8 +1314,9 @@ def build():
         "url": SITE["base_url"],
         "description": SITE["description"],
     }]
-    home_og_rel = "images/og-home.png"
-    home_og_ok = generate_og_png(os.path.join(DIST_DIR, home_og_rel), f"{SITE['name']} ({SITE['name_ko']})", "AI 자동화 · 퀀트 실험실", SITE["tagline"])
+    home_ver = hashlib.md5(f"v3|home|{SITE['tagline']}".encode("utf-8")).hexdigest()[:8]
+    home_og_rel = f"images/og-home-{home_ver}.png"
+    home_og_ok = generate_og_png(os.path.join(DIST_DIR, home_og_rel), f"{SITE['name']} ({SITE['name_ko']})", "AI·파이썬 퀀트 실험실", SITE["tagline"], category="home")
     home_og_url = f"{SITE['base_url']}/{home_og_rel}" if home_og_ok else ""
     write_file("index.html", layout_html(
         f"{SITE['name']} ({SITE['name_ko']}) — {SITE['tagline']}",
