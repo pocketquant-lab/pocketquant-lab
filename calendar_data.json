@@ -33,5 +33,12 @@
     "top2_pnl": 39665,
     "total": 3,
     "win_cnt": 3
+  },
+  "2026-12-08": {
+    "avg_net_pct": -0.24,
+    "loss_cnt": 9,
+    "top2_pnl": -6581,
+    "total": 18,
+    "win_cnt": 9
   }
 }
