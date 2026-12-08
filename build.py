@@ -633,7 +633,12 @@ def build():
         summary = meta.get("summary") or desc
         tags = meta.get("tags") or []
         body_html, toc, faqs = md_to_html(body_md)
-        read_min = max(2, round(len(body_md) / 450))
+        plain_txt = re.sub(r"```.*?```", "", body_md, flags=re.S)
+        plain_txt = re.sub(r"!\[[^\]]*\]\([^\)]*\)", "", plain_txt)
+        plain_txt = re.sub(r"\[([^\]]+)\]\([^\)]*\)", r"\1", plain_txt)
+        plain_txt = re.sub(r"<[^>]+>", "", plain_txt)
+        plain_txt = re.sub(r"[#*>`|\-_~\s]+", "", plain_txt)
+        read_min = max(1, round(len(plain_txt) / 1500))
         posts.append({
             "slug": slug, "title": title, "date": date, "category": cat,
             "description": desc, "summary": summary, "tags": tags,
