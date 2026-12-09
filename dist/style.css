@@ -205,6 +205,11 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .cal-cell.pos { background: #fef2f2; border-color: #fecaca; }
 .cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; }
 .cal-cell.flat { background: #f8fafc; border-color: #cbd5e1; }
+.cal-cell.untraded { background: #f8fafc; border: 1px dashed #94a3b8; opacity: 0.88; }
+.cal-cell.untraded .cal-day { display: flex; justify-content: space-between; align-items: center; }
+.cal-untraded-tag { font-size: 8.5px; padding: 0 3px; border-radius: 3px; background: #e2e8f0; color: #475569; font-weight: 700; }
+.cal-cell.untraded.pos .cal-pct { color: #dc2626; opacity: 0.85; }
+.cal-cell.untraded.neg .cal-pct { color: #2563eb; opacity: 0.85; }
 .cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
 .cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .cal-cell.pos .cal-pct { color: #dc2626; }

@@ -78,6 +78,28 @@
     ],
     "win_cnt": 1
   },
+  "2026-12-07": {
+    "avg_net_pct": 2.77,
+    "fee": 0,
+    "loss_cnt": 0,
+    "real_pnl": 0,
+    "top2_pnl": 55400,
+    "total": 2,
+    "trades": [
+      {
+        "name": "제주항공",
+        "net_pct": 2.08,
+        "pnl": 20800
+      },
+      {
+        "name": "롯데웰푸드",
+        "net_pct": 3.46,
+        "pnl": 34600
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 2
+  },
   "2026-12-08": {
     "avg_net_pct": -0.25,
     "fee": 4491,

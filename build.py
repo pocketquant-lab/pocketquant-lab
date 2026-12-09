@@ -412,6 +412,11 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .cal-cell.pos { background: #fef2f2; border-color: #fecaca; }
 .cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; }
 .cal-cell.flat { background: #f8fafc; border-color: #cbd5e1; }
+.cal-cell.untraded { background: #f8fafc; border: 1px dashed #94a3b8; opacity: 0.88; }
+.cal-cell.untraded .cal-day { display: flex; justify-content: space-between; align-items: center; }
+.cal-untraded-tag { font-size: 8.5px; padding: 0 3px; border-radius: 3px; background: #e2e8f0; color: #475569; font-weight: 700; }
+.cal-cell.untraded.pos .cal-pct { color: #dc2626; opacity: 0.85; }
+.cal-cell.untraded.neg .cal-pct { color: #2563eb; opacity: 0.85; }
 .cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
 .cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .cal-cell.pos .cal-pct { color: #dc2626; }
@@ -1081,7 +1086,7 @@ def build():
         sum_pct = 0.0
         sum_pnl = 0
         for dt, v in data_map.items():
-            if not dt.startswith(prefix):
+            if not dt.startswith(prefix) or v.get("untraded"):
                 continue
             days += 1
             sum_pct += float(v.get("avg_net_pct") or 0)
@@ -1107,6 +1112,19 @@ def build():
             rec = data_map.get(f"{prefix}{day:02d}")
             if not rec:
                 grid.append(f'<div class="cal-cell"><div class="cal-day">{day}</div></div>')
+            elif rec.get("untraded"):
+                pct = float(rec.get("avg_net_pct") or 0)
+                cls = "pos" if pct > 0 else ("neg" if pct < 0 else "flat")
+                pct_str = f'{"+" if pct > 0 else ""}{pct:.2f}%'
+                tr_list = rec.get("trades") or []
+                tip = html.escape("미진입 (봇 1·2순위 참고): " + " · ".join(f"{t.get('name','')} {float(t.get('net_pct',0)):+.2f}%" for t in tr_list))
+                grid.append(
+                    f'<div class="cal-cell untraded {cls}" title="{tip}">'
+                    f'<div class="cal-day"><span>{day}</span><span class="cal-untraded-tag">미진입</span></div>'
+                    f'<div class="cal-pct">{pct_str}</div>'
+                    f'<div class="cal-sub">봇 {int(rec.get("win_cnt") or 0)}승{int(rec.get("loss_cnt") or 0)}패</div>'
+                    f'</div>'
+                )
             else:
                 pct = float(rec.get("avg_net_pct") or 0)
                 cls = "pos" if pct > 0 else ("neg" if pct < 0 else "flat")
@@ -1250,7 +1268,7 @@ def build():
       const prefix = `${{calYear}}-${{String(calMonth).padStart(2, '0')}}-`;
       let days = 0, sumPct = 0, sumPnl = 0, wins = 0, losses = 0;
       Object.entries(CAL_DATA).forEach(([dt, v]) => {{
-        if (!dt.startsWith(prefix)) return;
+        if (!dt.startsWith(prefix) || v.untraded) return;
         days += 1;
         sumPct += Number(v.avg_net_pct || 0);
         sumPnl += Number(v.real_pnl !== undefined ? v.real_pnl : (v.top2_pnl || 0));
@@ -1278,6 +1296,16 @@ def build():
         const rec = CAL_DATA[key];
         if (!rec) {{
           html += `<div class="cal-cell"><div class="cal-day">${{day}}</div></div>`;
+        }} else if (rec.untraded) {{
+          const pct = Number(rec.avg_net_pct || 0);
+          const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
+          const pctStr = `${{pct > 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
+          const tip = ('미진입 (봇 1·2순위 참고): ' + (rec.trades || []).map(t => `${{t.name}} ${{Number(t.net_pct||0) >= 0 ? '+' : ''}}${{Number(t.net_pct||0).toFixed(2)}}%`).join(' · ')).replace(/"/g, '&quot;');
+          html += `<div class="cal-cell untraded ${{cls}}" title="${{tip}}">
+            <div class="cal-day"><span>${{day}}</span><span class="cal-untraded-tag">미진입</span></div>
+            <div class="cal-pct">${{pctStr}}</div>
+            <div class="cal-sub">봇 ${{rec.win_cnt}}승${{rec.loss_cnt}}패</div>
+          </div>`;
         }} else {{
           const pct = Number(rec.avg_net_pct || 0);
           const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
