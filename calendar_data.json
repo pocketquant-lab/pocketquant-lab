@@ -1,44 +1,123 @@
 {
   "2026-12-01": {
-    "avg_net_pct": 4.97,
+    "avg_net_pct": 3.18,
+    "fee": 4102,
     "loss_cnt": 0,
-    "top2_pnl": 28909,
-    "total": 3,
-    "win_cnt": 3
+    "real_pnl": 55298,
+    "top2_pnl": 55298,
+    "total": 2,
+    "trades": [
+      {
+        "name": "티엘비",
+        "net_pct": 3.8,
+        "pnl": 38406
+      },
+      {
+        "name": "포스코퓨처엠",
+        "net_pct": 2.32,
+        "pnl": 16892
+      }
+    ],
+    "win_cnt": 2
   },
   "2026-12-02": {
-    "avg_net_pct": 1.7,
-    "loss_cnt": 1,
-    "top2_pnl": 31701,
-    "total": 10,
-    "win_cnt": 9
+    "avg_net_pct": 1.18,
+    "fee": 4655,
+    "loss_cnt": 0,
+    "real_pnl": 23745,
+    "top2_pnl": 23745,
+    "total": 2,
+    "trades": [
+      {
+        "name": "한라캐스트",
+        "net_pct": 2.28,
+        "pnl": 22840
+      },
+      {
+        "name": "한화시스템",
+        "net_pct": 0.09,
+        "pnl": 905
+      }
+    ],
+    "win_cnt": 2
   },
   "2026-12-03": {
-    "avg_net_pct": -1.33,
-    "loss_cnt": 4,
-    "top2_pnl": 1319,
-    "total": 5,
+    "avg_net_pct": 0.09,
+    "fee": 2333,
+    "loss_cnt": 0,
+    "real_pnl": 867,
+    "top2_pnl": 867,
+    "total": 1,
+    "trades": [
+      {
+        "name": "펄어비스",
+        "net_pct": 0.09,
+        "pnl": 867
+      }
+    ],
     "win_cnt": 1
   },
   "2026-12-04": {
-    "avg_net_pct": 0.33,
-    "loss_cnt": 5,
-    "top2_pnl": 18718,
-    "total": 21,
-    "win_cnt": 16
-  },
-  "2026-12-07": {
-    "avg_net_pct": 2.4,
-    "loss_cnt": 0,
-    "top2_pnl": 39665,
-    "total": 3,
-    "win_cnt": 3
+    "avg_net_pct": 1.25,
+    "fee": 4626,
+    "loss_cnt": 1,
+    "real_pnl": 25074,
+    "top2_pnl": 25074,
+    "total": 2,
+    "trades": [
+      {
+        "name": "리노공업",
+        "net_pct": 2.71,
+        "pnl": 27332
+      },
+      {
+        "name": "한화오션",
+        "net_pct": -0.23,
+        "pnl": -2258
+      }
+    ],
+    "win_cnt": 1
   },
   "2026-12-08": {
-    "avg_net_pct": -0.24,
-    "loss_cnt": 9,
-    "top2_pnl": -6581,
-    "total": 18,
-    "win_cnt": 9
+    "avg_net_pct": -0.25,
+    "fee": 4491,
+    "loss_cnt": 1,
+    "real_pnl": -4891,
+    "top2_pnl": -4891,
+    "total": 2,
+    "trades": [
+      {
+        "name": "포스코인터내셔널",
+        "net_pct": 2.94,
+        "pnl": 28332
+      },
+      {
+        "name": "대한항공",
+        "net_pct": -3.33,
+        "pnl": -33223
+      }
+    ],
+    "win_cnt": 1
+  },
+  "2026-12-09": {
+    "avg_net_pct": -0.51,
+    "fee": 4483,
+    "loss_cnt": 2,
+    "real_pnl": -10043,
+    "top2_pnl": -10043,
+    "total": 2,
+    "trades": [
+      {
+        "name": "BNK금융지주",
+        "net_pct": -0.08,
+        "pnl": -816
+      },
+      {
+        "name": "현대엘리베이터",
+        "net_pct": -0.94,
+        "pnl": -9227
+      }
+    ],
+    "win_cnt": 0
   }
 }

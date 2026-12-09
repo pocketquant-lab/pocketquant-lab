@@ -1085,7 +1085,7 @@ def build():
                 continue
             days += 1
             sum_pct += float(v.get("avg_net_pct") or 0)
-            sum_pnl += int(v.get("top2_pnl") or 0)
+            sum_pnl += int(v.get("real_pnl") if v.get("real_pnl") is not None else (v.get("top2_pnl") or 0))
             wins += int(v.get("win_cnt") or 0)
             losses += int(v.get("loss_cnt") or 0)
         avg_pct = (sum_pct / days) if days else 0.0
@@ -1094,9 +1094,9 @@ def build():
         avg_cls = "pos" if avg_pct > 0 else ("neg" if avg_pct < 0 else "flat")
         pnl_cls = "pos" if sum_pnl > 0 else ("neg" if sum_pnl < 0 else "flat")
         kpis_html = (
-            f'<div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">{days}일 · {wr}%</div></div>'
+            f'<div class="cal-kpi"><div class="k">실전 매매 / 승률</div><div class="v">{days}일 · {wr}%</div></div>'
             f'<div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v {avg_cls}">{("+" if avg_pct > 0 else "")}{avg_pct:.2f}%</div></div>'
-            f'<div class="cal-kpi"><div class="k">상위2종목 손익</div><div class="v {pnl_cls}">{("+" if sum_pnl > 0 else "")}{sum_pnl:,}원</div></div>'
+            f'<div class="cal-kpi"><div class="k">실현 순손익</div><div class="v {pnl_cls}">{("+" if sum_pnl > 0 else "")}{sum_pnl:,}원</div></div>'
         )
         dows = ["일", "월", "화", "수", "목", "금", "토"]
         grid = [f'<div class="cal-dow {"sun" if i == 0 else ("sat" if i == 6 else "")}">{d}</div>' for i, d in enumerate(dows)]
@@ -1111,10 +1111,13 @@ def build():
                 pct = float(rec.get("avg_net_pct") or 0)
                 cls = "pos" if pct > 0 else ("neg" if pct < 0 else "flat")
                 pct_str = f'{"+" if pct > 0 else ""}{pct:.2f}%'
-                pnl_val = int(rec.get("top2_pnl") or 0)
+                pnl_val = int(rec.get("real_pnl") if rec.get("real_pnl") is not None else (rec.get("top2_pnl") or 0))
                 pnl_k = f'{"+" if pnl_val > 0 else ""}{round(pnl_val / 1000):,}k'
+                tr_list = rec.get("trades") or []
+                tip = html.escape(" · ".join(f"{t.get('name','')} {float(t.get('net_pct',0)):+.2f}%" for t in tr_list))
+                tip_attr = f' title="{tip}"' if tip else ''
                 grid.append(
-                    f'<div class="cal-cell {cls}">'
+                    f'<div class="cal-cell {cls}"{tip_attr}>'
                     f'<div class="cal-day">{day}</div>'
                     f'<div class="cal-pct">{pct_str}</div>'
                     f'<div class="cal-sub">{pnl_k} · {int(rec.get("win_cnt") or 0)}승{int(rec.get("loss_cnt") or 0)}패</div>'
@@ -1197,7 +1200,7 @@ def build():
         </div>
         <div class="cal-kpis" id="cal-kpis">{ssr_swing_kpis}</div>
         <div class="cal-grid" id="cal-grid">{ssr_swing_grid}</div>
-        <div class="cal-note">※ 종가베팅 1순위 익일 결산 기준 (세금·수수료 반영, 상위 2종목 분산 시뮬레이션 · 매일 장 마감 15:35 자동 갱신)</div>
+        <div class="cal-note">※ 토스증권 실계좌 종가배팅 실제 진입·청산 기준 (수수료·제세금 전액 차감 · 날짜에 마우스를 올리면 종목별 수익률 확인 · 매일 15:35 자동 갱신)</div>
       </div>
 
       <div id="cal-panel-daybot" style="display:none;">
@@ -1250,7 +1253,7 @@ def build():
         if (!dt.startsWith(prefix)) return;
         days += 1;
         sumPct += Number(v.avg_net_pct || 0);
-        sumPnl += Number(v.top2_pnl || 0);
+        sumPnl += Number(v.real_pnl !== undefined ? v.real_pnl : (v.top2_pnl || 0));
         wins += Number(v.win_cnt || 0);
         losses += Number(v.loss_cnt || 0);
       }});
@@ -1260,9 +1263,9 @@ def build():
       const avgCls = avgPct > 0 ? 'pos' : (avgPct < 0 ? 'neg' : 'flat');
       const pnlCls = sumPnl > 0 ? 'pos' : (sumPnl < 0 ? 'neg' : 'flat');
       document.getElementById('cal-kpis').innerHTML = `
-        <div class="cal-kpi"><div class="k">월간 결산 / 승률</div><div class="v">${{days}}일 · ${{wr}}%</div></div>
+        <div class="cal-kpi"><div class="k">실전 매매 / 승률</div><div class="v">${{days}}일 · ${{wr}}%</div></div>
         <div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v ${{avgCls}}">${{avgPct > 0 ? '+' : ''}}${{avgPct.toFixed(2)}}%</div></div>
-        <div class="cal-kpi"><div class="k">상위2종목 손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
+        <div class="cal-kpi"><div class="k">실현 순손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
       `;
 
       const dows = ['일','월','화','수','목','금','토'];
@@ -1279,8 +1282,10 @@ def build():
           const pct = Number(rec.avg_net_pct || 0);
           const cls = pct > 0 ? 'pos' : (pct < 0 ? 'neg' : 'flat');
           const pctStr = `${{pct > 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
-          const pnlK = `${{rec.top2_pnl > 0 ? '+' : ''}}${{Math.round(rec.top2_pnl / 1000).toLocaleString('ko-KR')}}k`;
-          html += `<div class="cal-cell ${{cls}}">
+          const rPnl = Number(rec.real_pnl !== undefined ? rec.real_pnl : (rec.top2_pnl || 0));
+          const pnlK = `${{rPnl > 0 ? '+' : ''}}${{Math.round(rPnl / 1000).toLocaleString('ko-KR')}}k`;
+          const tip = (rec.trades || []).map(t => `${{t.name}} ${{Number(t.net_pct||0) >= 0 ? '+' : ''}}${{Number(t.net_pct||0).toFixed(2)}}%`).join(' · ').replace(/"/g, '&quot;');
+          html += `<div class="cal-cell ${{cls}}"${{tip ? ` title="${{tip}}"` : ''}}>
             <div class="cal-day">${{day}}</div>
             <div class="cal-pct">${{pctStr}}</div>
             <div class="cal-sub">${{pnlK}} · ${{rec.win_cnt}}승${{rec.loss_cnt}}패</div>
