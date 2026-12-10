@@ -840,6 +840,10 @@ def build():
         "  Cache-Control: public, max-age=86400\n"
     ))
     write_file("ads.txt", "google.com, pub-2395600840955595, DIRECT, f08c47fec0942fa0\n")
+    for _f in os.listdir(ROOT):
+        if _f.startswith("naver") and _f.endswith(".html"):
+            write_file(_f, open(os.path.join(ROOT, _f), encoding="utf-8").read())
+
 
 
     posts = []
