@@ -2,6 +2,7 @@
 > AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.
 
 ## Key Articles & Original Backtest Data
+- [종가베팅 실전 복기: 한국콜마 1차 익절과 한국타이어 전일 고점 저항 차트 해부 (12.10)](https://pocketquantlab.com/posts/closing-bet-review-kolmar-hankook-tire-1210/): 유니버스 개편 후 첫 결산일인 12월 10일, 실전 진입한 한국콜마(+2.40%)와 한국타이어앤테크놀로지(-0.87%)의 엇갈린 5분봉 흐름을 해부하고 전체 6종목 결산표(3승 3패, 평균 +0.89%)를 정리했습니다.
 - [GCP 무료 서버 사용법: 24시간 봇 돌리는 세팅 4단계와 과금 피하는 주의사항](https://pocketquantlab.com/posts/gcp-free-server-setup-guide/): 개인 PC를 24시간 켜두기 어려운 직장인이 구글 클라우드(GCP)의 Always Free 등급을 활용해 자동매매 봇용 가상환경을 무료로 구축하는 방법을 정리했습니다. 미국 무료 대상 3개 리전과 e2-micro 사양, 표준 영구 디스크 30GB 이하 조건을 정확히 맞추고 예산 알림을 설정해 두면 의외의 과금을 예방하며 안정적으로 운영할 수 있습니다.
 - [종가베팅 실전 복기: 현대엘리베이터·BNK금융지주 하락 차트 해부와 유니버스 개편 (12.09)](https://pocketquantlab.com/posts/closing-bet-review-hyundai-elevator-bnk-universe-upgrade/): 코스피 -1.63% 갭하락 속 12월 9일 실전 진입한 현대엘리베이터(-1.65%)와 BNK금융지주(-0.30%, 오전 -1.60% 하락)의 5분봉 하락 차트를 분석하고, 전체 6종목 결산표와 백테스트 기반 유니버스 개편 방향을 정리했습니다.
 - [Antigravity 사용법: 클로드 코드 고민하다 GCP SSH 연결해 채팅으로 코드 수정한 후기](https://pocketquantlab.com/posts/antigravity-ssh-guide/): 매일 코드를 복사·붙여넣기하며 수정하던 비개발자가 클로드 코드 전환을 고민하다가 Antigravity를 발견해 GCP 서버와 SSH로 연결해 사용하는 방법을 정리했습니다. Antigravity에 Remote-SSH로 서버를 연결해 두면 제미나이와 채팅하듯 자연어로 요청하는 것만으로 코드 수정과 패치를 자동으로 처리할 수 있습니다.
