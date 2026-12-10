@@ -141,5 +141,26 @@
       }
     ],
     "win_cnt": 0
+  },
+  "2026-12-10": {
+    "avg_net_pct": 0.77,
+    "fee": 4433,
+    "loss_cnt": 0,
+    "real_pnl": 14867,
+    "top2_pnl": 14867,
+    "total": 2,
+    "trades": [
+      {
+        "name": "한국콜마",
+        "net_pct": 1.5,
+        "pnl": 13940
+      },
+      {
+        "name": "한국타이어앤테크놀로",
+        "net_pct": 0.09,
+        "pnl": 927
+      }
+    ],
+    "win_cnt": 2
   }
 }
