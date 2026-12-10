@@ -839,7 +839,12 @@ def build():
         "/style.css\n"
         "  Cache-Control: public, max-age=86400\n"
     ))
-    write_file("_redirects", "/naver4d1ef44ea483c4afd09daaf8a3d97328.html /naver4d1ef44ea483c4afd09daaf8a3d97328 200\n")
+    nav_rules = []
+    for _f in os.listdir(ROOT):
+        if _f.startswith("naver") and _f.endswith(".html"):
+            nav_rules.append(f"/{_f} /{_f[:-5]} 200")
+    if nav_rules:
+        write_file("_redirects", "\n".join(nav_rules) + "\n")
     write_file("ads.txt", "google.com, pub-2395600840955595, DIRECT, f08c47fec0942fa0\n")
     for _f in os.listdir(ROOT):
         if _f.startswith("naver") and _f.endswith(".html"):
