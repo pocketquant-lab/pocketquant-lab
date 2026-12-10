@@ -21,7 +21,7 @@ SITE = {
     "author": "PocketQuant",
     "base_url": os.getenv("SITE_URL", "https://pocketquantlab.com").rstrip("/"),
     "email": "contact@pocketquantlab.com",
-    "adsense_client": os.getenv("ADSENSE_CLIENT", ""),
+    "adsense_client": os.getenv("ADSENSE_CLIENT", "ca-pub-2395600840955595"),
     "lang": "ko",
 }
 
@@ -839,6 +839,7 @@ def build():
         "/style.css\n"
         "  Cache-Control: public, max-age=86400\n"
     ))
+    write_file("ads.txt", "google.com, pub-2395600840955595, DIRECT, f08c47fec0942fa0\n")
 
 
     posts = []
