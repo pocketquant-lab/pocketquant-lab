@@ -1,3 +1,4 @@
+import math
 #!/usr/bin/env python3
 """
 PocketQuant (포켓퀀트) — Zero-dependency Static Blog Generator for Cloudflare Pages.
@@ -845,6 +846,7 @@ def build():
             nav_rules.append(f"/{_f} /{_f[:-5]} 200")
     if nav_rules:
         write_file("_redirects", "\n".join(nav_rules) + "\n")
+    write_file("pocketquantlab2026indexnowkey12345.txt", "pocketquantlab2026indexnowkey12345\n")
     write_file("ads.txt", "google.com, pub-2395600840955595, DIRECT, f08c47fec0942fa0\n")
     for _f in os.listdir(ROOT):
         if _f.startswith("naver") and _f.endswith(".html"):
@@ -866,6 +868,8 @@ def build():
         desc = meta.get("description") or ""
         summary = meta.get("summary") or desc
         tags = meta.get("tags") or []
+        if date > datetime.date.today().isoformat():
+            continue
         body_html, toc, faqs = md_to_html(body_md)
         plain_txt = re.sub(r"```.*?```", "", body_md, flags=re.S)
         plain_txt = re.sub(r"!\[[^\]]*\]\([^\)]*\)", "", plain_txt)
@@ -1525,41 +1529,59 @@ def build():
     # Dedicated category pages
     cat_urls = []
     for ck, cv in CATEGORIES.items():
-        cposts = [p for p in posts if p["category"] == ck]
-        ccards = "".join(
-            f'<a class="post-card" href="{p["url"]}">'
-            f'<div class="post-meta"><span class="cat-pill">{html.escape(cv["label"])}</span><span>{html.escape(p["date"])}</span><span>· 약 {p["read_min"]}분</span></div>'
-            f'<h2>{html.escape(p["title"])}</h2><p>{html.escape(p["description"])}</p></a>'
-            for p in cposts
-        ) or '<p style="color:var(--text-3);padding:24px 0;">아직 등록된 글이 없습니다. 곧 업데이트될 예정입니다.</p>'
-        cbody = f"""
-        <article class="post" style="padding-bottom:12px;">
-          <nav class="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><span>{html.escape(cv['label'])}</span></nav>
-          <h1 style="margin-bottom:6px;">{html.escape(cv['label'])}</h1>
-          <p style="color:var(--text-2);margin-bottom:22px;">총 {len(cposts)}편의 기록이 정리되어 있습니다.</p>
-        </article>
-        <section class="post-grid">{ccards}</section>
-        """
-        cu = f"{SITE['base_url']}/category/{ck}/"
-        cat_urls.append(cu)
-        write_file(f"category/{ck}/index.html", layout_html(
-            f"{cv['label']} | {SITE['name']}", f"{SITE['name']} {cv['label']} 아카이브", cbody, cu, og_image=home_og_url
-        ))
+        c_posts = [p for p in posts if p["category"] == ck]
+        c_pages = max(1, math.ceil(len(c_posts) / 10))
+        c_url = f"{SITE['base_url']}/category/{ck}/"
+        cat_urls.append(c_url)
+        for page_num in range(1, c_pages + 1):
+            start = (page_num - 1) * 10
+            p_slice = c_posts[start:start+10]
+            p_cards = []
+            for p in p_slice:
+                ci = CATEGORIES.get(p["category"], CATEGORIES["backtest"])
+                p_cards.append(f'''
+                <a class="post-card" data-cat="{p['category']}" href="{p['url']}">
+                  <div class="post-meta">
+                    <span class="cat-pill">{html.escape(ci['label'])}</span>
+                    <span>{html.escape(p['date'])}</span>
+                    <span>· 약 {p['read_min']}분</span>
+                  </div>
+                  <h2>{html.escape(p['title'])}</h2>
+                  <p>{html.escape(p['description'])}</p>
+                </a>''')
+            p_list_html = '<div class="post-grid">' + '\n'.join(p_cards) + '</div>'
+            p_nav_html = "" 
+            c_body = f'''
+            <div class="cat-header">
+              <h1>{html.escape(cv["label"])}</h1>
+              <p style="color:var(--text-2); margin-top:6px;">{html.escape(cv.get("desc", cv["label"]))}</p>
+            </div>
+            {p_list_html}
+            {p_nav_html}
+            '''
+            out_p = f"category/{ck}/index.html" if page_num == 1 else f"category/{ck}/page/{page_num}/index.html"
+            write_file(out_p, layout_html(
+                f"{cv['label']} - {page_num}페이지 | {SITE['name']}",
+                cv.get("desc", cv["label"]),
+                c_body,
+                f"{SITE['base_url']}/{out_p.replace('index.html', '')}"
+            ))
 
-    # Custom 404 page
-    body_404 = """
-    <article class="post" style="text-align:center; padding:60px 0;">
-      <h1>페이지를 찾을 수 없습니다 (404)</h1>
-      <p style="color:var(--text-2);">요청하신 주소가 변경되었거나 삭제되었을 수 있습니다.</p>
-      <p style="margin-top:24px;"><a href="/" style="font-weight:700;">← PocketQuant 홈으로 이동하기</a></p>
-    </article>
-    """
-    write_file("404.html", layout_html(f"페이지를 찾을 수 없습니다 | {SITE['name']}", SITE["description"], body_404, f"{SITE['base_url']}/404.html"))
+    today_str = datetime.date.today().isoformat()
+    sm_entries = []
+    sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}/</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
+    for _cu in cat_urls:
+        sm_entries.append(f"  <url>\n    <loc>{_cu}</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
+    for _k in static_pages:
+        sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}/{_k}/</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
+    for _p in posts:
+        _pdate = _p.get("date", today_str)
+        sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}{_p['url']}</loc>\n    <lastmod>{_pdate}</lastmod>\n  </url>")
 
-    urls = [f"{SITE['base_url']}/"] + cat_urls + [f"{SITE['base_url']}/{k}/" for k in static_pages] + [f"{SITE['base_url']}{p['url']}" for p in posts]
-    sm_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
-    write_file("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm_items}\n</urlset>\n')
+    sm_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(sm_entries) + '\n</urlset>\n'
+    write_file("sitemap.xml", sm_xml)
     write_file("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['base_url']}/sitemap.xml\n")
+
 
     rss_items = "\n".join(
         f"  <item><title>{html.escape(p['title'])}</title><link>{SITE['base_url']}{p['url']}</link>"
