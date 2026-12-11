@@ -162,5 +162,21 @@
       }
     ],
     "win_cnt": 2
+  },
+  "2026-12-11": {
+    "avg_net_pct": -2.74,
+    "fee": 2216,
+    "loss_cnt": 1,
+    "real_pnl": -27016,
+    "top2_pnl": -27016,
+    "total": 1,
+    "trades": [
+      {
+        "name": "카카오",
+        "net_pct": -2.74,
+        "pnl": -27016
+      }
+    ],
+    "win_cnt": 0
   }
 }
