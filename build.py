@@ -401,7 +401,8 @@ body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px;
 .cal-kpi .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
 .cal-kpi .v.pos { color: #dc2626; }
 .cal-kpi .v.neg { color: #2563eb; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+#cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .cal-dow { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-3); padding: 4px 0; }
 .cal-dow.sun { color: #ef4444; }
 .cal-dow.sat { color: #3b82f6; }
@@ -1118,12 +1119,17 @@ def build():
             f'<div class="cal-kpi"><div class="k">일 평균 수익률</div><div class="v {avg_cls}">{("+" if avg_pct > 0 else "")}{avg_pct:.2f}%</div></div>'
             f'<div class="cal-kpi"><div class="k">실현 순손익</div><div class="v {pnl_cls}">{("+" if sum_pnl > 0 else "")}{sum_pnl:,}원</div></div>'
         )
-        dows = ["일", "월", "화", "수", "목", "금", "토"]
-        grid = [f'<div class="cal-dow {"sun" if i == 0 else ("sat" if i == 6 else "")}">{d}</div>' for i, d in enumerate(dows)]
-        first_dow = (datetime.date(y, m, 1).weekday() + 1) % 7
+        dows = ["월", "화", "수", "목", "금"]
+        grid = [f'<div class="cal-dow">{d}</div>' for d in dows]
         last_day = calendar.monthrange(y, m)[1]
-        grid.extend(['<div class="cal-cell empty"></div>'] * first_dow)
+        padded = False
         for day in range(1, last_day + 1):
+            wd = datetime.date(y, m, day).weekday()  # 0=월 ... 4=금, 5=토, 6=일
+            if wd >= 5:
+                continue
+            if not padded:
+                grid.extend(['<div class="cal-cell empty"></div>'] * wd)
+                padded = True
             rec = data_map.get(f"{prefix}{day:02d}")
             if not rec:
                 grid.append(f'<div class="cal-cell"><div class="cal-day">{day}</div></div>')
@@ -1301,12 +1307,17 @@ def build():
         <div class="cal-kpi"><div class="k">실현 순손익</div><div class="v ${{pnlCls}}">${{sumPnl > 0 ? '+' : ''}}${{sumPnl.toLocaleString('ko-KR')}}원</div></div>
       `;
 
-      const dows = ['일','월','화','수','목','금','토'];
-      let html = dows.map((d, i) => `<div class="cal-dow ${{i===0?'sun':i===6?'sat':''}}">${{d}}</div>`).join('');
-      const firstDow = new Date(calYear, calMonth - 1, 1).getDay();
+      const dows = ['월','화','수','목','금'];
+      let html = dows.map((d) => `<div class="cal-dow">${{d}}</div>`).join('');
       const lastDay = new Date(calYear, calMonth, 0).getDate();
-      for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+      let padded = false;
       for (let day = 1; day <= lastDay; day++) {{
+        const dow = new Date(calYear, calMonth - 1, day).getDay(); // 0=일, 1=월 ... 5=금, 6=토
+        if (dow === 0 || dow === 6) continue;
+        if (!padded) {{
+          for (let i = 0; i < (dow - 1); i++) html += '<div class="cal-cell empty"></div>';
+          padded = true;
+        }}
         const key = `${{prefix}}${{String(day).padStart(2, '0')}}`;
         const rec = CAL_DATA[key];
         if (!rec) {{
