@@ -42,17 +42,22 @@
     "win_cnt": 2
   },
   "2026-12-03": {
-    "avg_net_pct": 0.09,
-    "fee": 2333,
-    "loss_cnt": 0,
-    "real_pnl": 867,
-    "top2_pnl": 867,
-    "total": 1,
+    "avg_net_pct": -0.61,
+    "fee": 4565,
+    "loss_cnt": 1,
+    "real_pnl": -12175,
+    "top2_pnl": -12175,
+    "total": 2,
     "trades": [
       {
         "name": "펄어비스",
         "net_pct": 0.09,
         "pnl": 867
+      },
+      {
+        "name": "글로벌텍스프리",
+        "net_pct": -1.33,
+        "pnl": -13042
       }
     ],
     "win_cnt": 1
