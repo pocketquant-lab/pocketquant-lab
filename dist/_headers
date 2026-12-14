@@ -3,3 +3,6 @@
 
 /style.css
   Cache-Control: public, max-age=86400
+
+/rss.xml
+  X-Robots-Tag: noindex, follow

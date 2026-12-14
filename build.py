@@ -839,7 +839,9 @@ def build():
         "/images/*\n"
         "  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n\n"
         "/style.css\n"
-        "  Cache-Control: public, max-age=86400\n"
+        "  Cache-Control: public, max-age=86400\n\n"
+        "/rss.xml\n"
+        "  X-Robots-Tag: noindex, follow\n"
     ))
     nav_rules = []
     for _f in os.listdir(ROOT):
