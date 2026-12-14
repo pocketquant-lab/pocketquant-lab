@@ -1,5 +1,10 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  const proto = context.request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+  if (url.protocol === "http:" || proto === "http") {
+    url.protocol = "https:";
+    return Response.redirect(url.toString(), 301);
+  }
   const path = url.pathname;
   if (path.startsWith("/naver") && path.endsWith(".html")) {
     const filename = path.substring(1);

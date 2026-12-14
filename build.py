@@ -1578,13 +1578,18 @@ def build():
                 f"{SITE['base_url']}/{out_p.replace('index.html', '')}"
             ))
 
+    body_404 = """
+    <article class="post" style="text-align:center; padding:60px 0;">
+      <h1>페이지를 찾을 수 없습니다 (404)</h1>
+      <p style="color:var(--text-2);">요청하신 주소가 변경되었거나 삭제되었을 수 있습니다.</p>
+      <p style="margin-top:24px;"><a href="/" style="font-weight:700;">← PocketQuant 홈으로 이동하기</a></p>
+    </article>
+    """
+    write_file("404.html", layout_html(f"페이지를 찾을 수 없습니다 | {SITE['name']}", SITE["description"], body_404, f"{SITE['base_url']}/404.html"))
+
     today_str = datetime.date.today().isoformat()
     sm_entries = []
     sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}/</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
-    for _cu in cat_urls:
-        sm_entries.append(f"  <url>\n    <loc>{_cu}</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
-    for _k in static_pages:
-        sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}/{_k}/</loc>\n    <lastmod>{today_str}</lastmod>\n  </url>")
     for _p in posts:
         _pdate = _p.get("date", today_str)
         sm_entries.append(f"  <url>\n    <loc>{SITE['base_url']}{_p['url']}</loc>\n    <lastmod>{_pdate}</lastmod>\n  </url>")
