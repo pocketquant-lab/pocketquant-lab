@@ -188,5 +188,22 @@
       }
     ],
     "win_cnt": 0
+  },
+  "2026-12-14": {
+    "avg_net_pct": 0.82,
+    "fee": 0,
+    "loss_cnt": 0,
+    "real_pnl": 0,
+    "top2_pnl": 8200,
+    "total": 1,
+    "trades": [
+      {
+        "name": "달바글로벌",
+        "net_pct": 0.82,
+        "pnl": 8200
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 1
   }
 }
