@@ -225,5 +225,26 @@
       }
     ],
     "win_cnt": 0
+  },
+  "2026-12-16": {
+    "avg_net_pct": -1.79,
+    "fee": 4211,
+    "loss_cnt": 2,
+    "real_pnl": -33411,
+    "top2_pnl": -33411,
+    "total": 2,
+    "trades": [
+      {
+        "name": "LS ELECTRIC",
+        "net_pct": -0.02,
+        "pnl": -190
+      },
+      {
+        "name": "RF머트리얼즈",
+        "net_pct": -3.34,
+        "pnl": -33221
+      }
+    ],
+    "win_cnt": 0
   }
 }
