@@ -246,5 +246,26 @@
       }
     ],
     "win_cnt": 0
+  },
+  "2026-12-17": {
+    "avg_net_pct": 1.7,
+    "fee": 4380,
+    "loss_cnt": 1,
+    "real_pnl": 31920,
+    "top2_pnl": 31920,
+    "total": 2,
+    "trades": [
+      {
+        "name": "와이씨",
+        "net_pct": 3.89,
+        "pnl": 35614
+      },
+      {
+        "name": "일진전기",
+        "net_pct": -0.38,
+        "pnl": -3694
+      }
+    ],
+    "win_cnt": 1
   }
 }
