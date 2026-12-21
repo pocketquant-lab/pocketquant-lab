@@ -288,5 +288,26 @@
       }
     ],
     "win_cnt": 0
+  },
+  "2026-12-21": {
+    "avg_net_pct": 0.59,
+    "fee": 4166,
+    "loss_cnt": 1,
+    "real_pnl": 10684,
+    "top2_pnl": 10684,
+    "total": 2,
+    "trades": [
+      {
+        "name": "현대건설",
+        "net_pct": 3.33,
+        "pnl": 29788
+      },
+      {
+        "name": "두산퓨얼셀",
+        "net_pct": -2.08,
+        "pnl": -19104
+      }
+    ],
+    "win_cnt": 1
   }
 }
