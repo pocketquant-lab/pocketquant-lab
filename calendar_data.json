@@ -309,5 +309,27 @@
       }
     ],
     "win_cnt": 1
+  },
+  "2026-12-22": {
+    "avg_net_pct": -2.71,
+    "fee": 0,
+    "loss_cnt": 2,
+    "real_pnl": 0,
+    "top2_pnl": -54200,
+    "total": 2,
+    "trades": [
+      {
+        "name": "올릭스",
+        "net_pct": -2.44,
+        "pnl": -24400
+      },
+      {
+        "name": "제주반도체",
+        "net_pct": -2.98,
+        "pnl": -29800
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 0
   }
 }
