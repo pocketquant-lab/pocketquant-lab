@@ -331,5 +331,27 @@
     ],
     "untraded": true,
     "win_cnt": 0
+  },
+  "2026-12-23": {
+    "avg_net_pct": -3.38,
+    "fee": 0,
+    "loss_cnt": 1,
+    "real_pnl": 0,
+    "top2_pnl": -67700,
+    "total": 2,
+    "trades": [
+      {
+        "name": "한국정보인증",
+        "net_pct": -7.85,
+        "pnl": -78500
+      },
+      {
+        "name": "하이브",
+        "net_pct": 1.08,
+        "pnl": 10800
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 1
   }
 }
