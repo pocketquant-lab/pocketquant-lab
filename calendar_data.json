@@ -353,5 +353,26 @@
     ],
     "untraded": true,
     "win_cnt": 1
+  },
+  "2026-12-24": {
+    "avg_net_pct": -0.75,
+    "fee": 4225,
+    "loss_cnt": 1,
+    "real_pnl": -13895,
+    "top2_pnl": -13895,
+    "total": 2,
+    "trades": [
+      {
+        "name": "현대제철",
+        "net_pct": 0.4,
+        "pnl": 3694
+      },
+      {
+        "name": "한온시스템",
+        "net_pct": -1.88,
+        "pnl": -17589
+      }
+    ],
+    "win_cnt": 1
   }
 }
