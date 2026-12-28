@@ -374,5 +374,27 @@
       }
     ],
     "win_cnt": 1
+  },
+  "2026-12-28": {
+    "avg_net_pct": 2.54,
+    "fee": 0,
+    "loss_cnt": 0,
+    "real_pnl": 0,
+    "top2_pnl": 50800,
+    "total": 2,
+    "trades": [
+      {
+        "name": "엑시콘",
+        "net_pct": 1.78,
+        "pnl": 17800
+      },
+      {
+        "name": "LG씨엔에스",
+        "net_pct": 3.3,
+        "pnl": 33000
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 2
   }
 }
