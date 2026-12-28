@@ -46,7 +46,7 @@
         <div class="search-wrap">
           <input id="post-search" class="search-input" type="search" placeholder="글 제목이나 키워드 검색 (예: 종가베팅, 손절선, 토스증권)..." oninput="applyFilters()" />
         </div>
-        <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (26)</button><button class="cat-btn" onclick="filterCat('backtest',this)">투자 규칙 백테스트 (6)</button><button class="cat-btn" onclick="filterCat('review',this)">AI 봇 실전 복기 (14)</button><button class="cat-btn" onclick="filterCat('automation',this)">AI 자동화 노트 (6)</button></div>
+        <div class="cat-bar"><button class="cat-btn active" onclick="filterCat('all',this)">전체 (31)</button><button class="cat-btn" onclick="filterCat('backtest',this)">투자 규칙 백테스트 (10)</button><button class="cat-btn" onclick="filterCat('review',this)">AI 봇 실전 복기 (14)</button><button class="cat-btn" onclick="filterCat('automation',this)">AI 자동화 노트 (7)</button></div>
         <section class="post-grid" id="post-grid">
           
         <a class="post-card" data-cat="automation" href="/posts/ai-closing-bet-bot-overhaul-and-universe-audit/">
@@ -57,6 +57,51 @@
           </div>
           <h2>퇴근 후 AI와 종가베팅 봇 대수술: 2,469종목 백테스트부터 코스피·코스닥 오분류 52건 수정까지</h2>
           <p>AI와 함께 국내 2,469종목 백테스트와 12월 실전 계좌를 복기해 종가베팅 봇의 필터·자동손절·본절잠금·유니버스 오분류 52건을 고치고 테스트까지 마친 개발기입니다.</p>
+        </a>
+        <a class="post-card" data-cat="automation" href="/posts/retail-quant-auto-trading-architecture-guide/">
+          <div class="post-meta">
+            <span class="cat-pill">AI 자동화 노트</span>
+            <span>2026-12-28</span>
+            <span>· 약 1분</span>
+          </div>
+          <h2>직장인 소액 퀀트 자동매매 시스템 아키텍처 가이드: 데이터 수집부터 조건주문과 복기 파이프라인까지</h2>
+          <p>비전공자 직장인이 소액으로 주식 자동매매 및 알림 봇을 구축할 때 필요한 전체 시스템 아키텍처를 5단계 파이프라인(데이터 수집, 장세 판별, 신호 검증, 조건주문·리스크 관리, 사후 복기)으로 정리했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/partial-take-profit-breakeven-stop-guide/">
+          <div class="post-meta">
+            <span class="cat-pill">투자 규칙 백테스트</span>
+            <span>2026-12-28</span>
+            <span>· 약 1분</span>
+          </div>
+          <h2>분할 익절과 본절 보호선(Break-even Stop) 설계법: 손익비와 기대값으로 본 장단점 비교</h2>
+          <p>1차 목표가에서 절반을 익절하고 잔량에 본절 보호선을 거는 분할 청산 전략의 장단점을 수학적 기대값과 실전 장세별로 비교했습니다. 일괄 익절과 분할 익절 중 내 전략에 맞는 청산 규칙을 선택하는 기준을 정리했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/vwap-indicator-complete-guide-vs-ma/">
+          <div class="post-meta">
+            <span class="cat-pill">투자 규칙 백테스트</span>
+            <span>2026-12-28</span>
+            <span>· 약 1분</span>
+          </div>
+          <h2>VWAP(거래량가중평균가) 완벽 가이드: 이동평균선과 차이점, 장중 수급 해석과 활용 기준</h2>
+          <p>단타와 종가베팅에서 기관 수급과 평균 매수 단가를 파악하는 핵심 지표인 VWAP(거래량가중평균가)의 계산 원리, 이동평균선(MA)과의 차이점, 실전 매매에서 활용할 때 주의해야 할 함정까지 정리했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/stock-trading-fee-slippage-impact-guide/">
+          <div class="post-meta">
+            <span class="cat-pill">투자 규칙 백테스트</span>
+            <span>2026-12-28</span>
+            <span>· 약 1분</span>
+          </div>
+          <h2>주식 수수료·세금(0.23%)과 슬리피지가 자동매매 수익률에 미치는 영향 계산 가이드</h2>
+          <p>백테스트에서 플러스였던 전략이 실전 계좌에서 마이너스로 바뀌는 가장 흔한 원인은 거래비용(수수료·증권거래세)과 슬리피지입니다. 왕복 0.23% 제비용이 누적 100회 매매에 미치는 복리 효과와 최소 목표 수익률 계산법을 정리했습니다.</p>
+        </a>
+        <a class="post-card" data-cat="backtest" href="/posts/stock-backtest-overfitting-5-criteria/">
+          <div class="post-meta">
+            <span class="cat-pill">투자 규칙 백테스트</span>
+            <span>2026-12-28</span>
+            <span>· 약 1분</span>
+          </div>
+          <h2>주식 백테스트 과적합(Overfitting) 피하는 5가지 기준: 승률보다 MDD와 프로핏 팩터를 먼저 봐야 하는 이유</h2>
+          <p>백테스트에서는 수익률이 높았는데 실전 매매에서 손실이 나는 가장 큰 원인은 과적합(Overfitting)입니다. 개인 투자자가 파이썬 백테스트 검증 시 반드시 점검해야 할 5가지 기준과 핵심 지표(MDD, 프로핏 팩터, 표본 수)를 정리했습니다.</p>
         </a>
         <a class="post-card" data-cat="review" href="/posts/closing-bet-review-hyundai-enc-tp-doosan-fc-1221/">
           <div class="post-meta">
