@@ -214,5 +214,14 @@
     "total": 0,
     "total_pnl": 0,
     "win_cnt": 0
+  },
+  "2026-12-28": {
+    "avg_net_pct": 1.58,
+    "be_cnt": 0,
+    "closed_cnt": 0,
+    "loss_cnt": 0,
+    "total": 2,
+    "total_pnl": 31700,
+    "win_cnt": 2
   }
 }
