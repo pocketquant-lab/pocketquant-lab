@@ -2,19 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://pocketquantlab.com/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://pocketquantlab.com/posts/stock-trading-bot-fault-tolerance-4-safeguards/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pocketquantlab.com/posts/ai-closing-bet-bot-overhaul-and-universe-audit/</loc>
     <lastmod>2026-12-29</lastmod>
-  </url>
-  <url>
-    <loc>https://pocketquantlab.com/posts/retail-quant-auto-trading-architecture-guide/</loc>
-    <lastmod>2026-12-28</lastmod>
-  </url>
-  <url>
-    <loc>https://pocketquantlab.com/posts/partial-take-profit-breakeven-stop-guide/</loc>
-    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://pocketquantlab.com/posts/vwap-indicator-complete-guide-vs-ma/</loc>
@@ -26,6 +22,14 @@
   </url>
   <url>
     <loc>https://pocketquantlab.com/posts/stock-backtest-overfitting-5-criteria/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://pocketquantlab.com/posts/retail-quant-auto-trading-architecture-guide/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://pocketquantlab.com/posts/partial-take-profit-breakeven-stop-guide/</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
   <url>
