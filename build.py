@@ -871,7 +871,8 @@ def build():
         desc = meta.get("description") or ""
         summary = meta.get("summary") or desc
         tags = meta.get("tags") or []
-        if date > datetime.date.today().isoformat():
+        today_kst_iso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+        if date > today_kst_iso:
             continue
         body_html, toc, faqs = md_to_html(body_md)
         plain_txt = re.sub(r"```.*?```", "", body_md, flags=re.S)
