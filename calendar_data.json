@@ -396,5 +396,26 @@
     ],
     "untraded": true,
     "win_cnt": 2
+  },
+  "2026-12-29": {
+    "avg_net_pct": 2.81,
+    "fee": 4390,
+    "loss_cnt": 0,
+    "real_pnl": 52410,
+    "top2_pnl": 52410,
+    "total": 2,
+    "trades": [
+      {
+        "name": "한화시스템",
+        "net_pct": 2.85,
+        "pnl": 26418
+      },
+      {
+        "name": "대주전자재료",
+        "net_pct": 2.78,
+        "pnl": 25992
+      }
+    ],
+    "win_cnt": 2
   }
 }
