@@ -2,6 +2,7 @@
 > AI와 파이썬을 활용해 매매 규칙 백테스트, 자동화 봇 실험, 실전 복기 데이터를 투명하게 기록하는 포켓퀀트(PocketQuant) 연구소입니다.
 
 ## Key Articles & Original Backtest Data
+- [포지션 사이징과 켈리 공식 실전 가이드: 승률·손익비 기반 적정 투자 비중과 리스크 계산법](https://pocketquantlab.com/posts/position-sizing-kelly-criterion-fixed-fractional-guide/): 동일한 승률과 손익비를 가진 전략이라도 포지션 사이징 방식에 따라 장기 복리 수익률과 최대 낙폭(MDD)이 극단적으로 달라집니다. 켈리 공식의 원리와 풀 켈리의 위험성, 실전 퀀트 백테스트에서 활용하는 부분 켈리 및 고정위험비율(1% 룰) 적용 계산법을 비교표와 함께 안내합니다.
 - [주식 자동매매 봇 장애 대응 가이드: API 토큰 만료·네트워크 끊김·중복 주문을 막는 4가지 안전장치](https://pocketquantlab.com/posts/stock-trading-bot-fault-tolerance-4-safeguards/): 개인 투자자가 파이썬 자동매매·알림 봇을 서버에서 장기 운영할 때 겪는 대표 장애 4가지와 해결 패턴을 정리했습니다. 토큰 선제 갱신, 지수 백오프 재연결, 원자적 중복 주문 잠금, 로컬 상태 파일 기반 재기동 복원 설계를 표와 체크리스트로 안내합니다.
 - [퇴근 후 AI와 종가베팅 봇 대수술: 2,469종목 백테스트부터 코스피·코스닥 오분류 52건 수정까지](https://pocketquantlab.com/posts/ai-closing-bet-bot-overhaul-and-universe-audit/): 국내 전 종목 2,469개(422거래일) 백테스트와 12월 실전 매매 장부를 AI와 교차 분석해 종가베팅 자동매매 봇의 손실 원인을 진단하고 코드 전반을 개편했습니다. 급등 추격 트랙 제거, 소속 지수 추세 필터, 다단계 자동손절·본절 잠금 파이프라인 구축, 그리고 52개 종목의 시장 오분류 버그까지 수정한 뒤 16개 단위 테스트를 통과시켜 실전 반영한 기록입니다.
 - [VWAP(거래량가중평균가) 완벽 가이드: 이동평균선과 차이점, 장중 수급 해석과 활용 기준](https://pocketquantlab.com/posts/vwap-indicator-complete-guide-vs-ma/): 장중 매매와 퀀트 전략에서 가장 널리 쓰이는 VWAP(Volume Weighted Average Price) 지표의 개념과 계산 방식을 정리했습니다. 단순 이동평균선과의 결정적 차이점, 지지·저항 해석법, 약세장에서 VWAP 눌림 매매가 무너지는 이유와 보완 기준을 비교표로 설명합니다.
