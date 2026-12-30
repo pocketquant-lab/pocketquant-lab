@@ -417,5 +417,27 @@
       }
     ],
     "win_cnt": 2
+  },
+  "2026-12-30": {
+    "avg_net_pct": -1.05,
+    "fee": 0,
+    "loss_cnt": 2,
+    "real_pnl": 0,
+    "top2_pnl": -21000,
+    "total": 2,
+    "trades": [
+      {
+        "name": "두산에너빌리티",
+        "net_pct": -0.95,
+        "pnl": -9500
+      },
+      {
+        "name": "일진전기",
+        "net_pct": -1.15,
+        "pnl": -11500
+      }
+    ],
+    "untraded": true,
+    "win_cnt": 0
   }
 }
