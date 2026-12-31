@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>증권 API 호출 제한(Rate Limit) 관리와 비동기 요청 큐 설계 가이드: 429 오류 차단과 주문 우선순위 분리법 | PocketQuant</title>
+  <meta name="description" content="파이썬 주식 자동매매 봇을 운영할 때 자주 겪는 증권사 API 초당 호출 제한(TPS)과 WebSocket 구독 슬롯 한계의 원인을 정리했습니다. 토큰 버킷(Token Bucket) 스로틀링, 주문 우선순위 큐 분리, 실전 TPS 예산 계산 예시까지 안정적인 자동화 설계 원칙을 안내합니다." />
+  <meta name="author" content="PocketQuant" />
+  <meta name="naver-site-verification" content="cbf47c90bc3d180f01a8ff0ec5d630e79c8efd18" />
+  <link rel="canonical" href="https://pocketquantlab.com/posts/stock-api-rate-limit-async-queue-guide/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquantlab.com/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PocketQuant" />
+  <meta property="og:title" content="증권 API 호출 제한(Rate Limit) 관리와 비동기 요청 큐 설계 가이드: 429 오류 차단과 주문 우선순위 분리법 | PocketQuant" />
+  <meta property="og:description" content="파이썬 주식 자동매매 봇을 운영할 때 자주 겪는 증권사 API 초당 호출 제한(TPS)과 WebSocket 구독 슬롯 한계의 원인을 정리했습니다. 토큰 버킷(Token Bucket) 스로틀링, 주문 우선순위 큐 분리, 실전 TPS 예산 계산 예시까지 안정적인 자동화 설계 원칙을 안내합니다." />
+  <meta property="og:url" content="https://pocketquantlab.com/posts/stock-api-rate-limit-async-queue-guide/" />
+  <meta property="og:image" content="https://pocketquantlab.com/images/og-stock-api-rate-limit-async-queue-guide-900c590d.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://pocketquantlab.com/images/og-stock-api-rate-limit-async-queue-guide-900c590d.png" />
+  <style>:root { --bg: #ffffff; --bg-soft: #f8fafc; --border: #e2e8f0; --text: #0f172a; --text-2: #475569; --text-3: #64748b; --accent: #2563eb; --accent-soft: #eff6ff; --radius: 12px; } * { box-sizing: border-box; } html { overflow-y: scroll; scrollbar-gutter: stable; } body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.75; -webkit-font-smoothing: antialiased; } a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; } .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; } header.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); } .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; max-width: 860px; margin: 0 auto; flex-wrap: wrap; } .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--text); } .brand:hover { text-decoration: none; } .brand-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); } nav.top-nav { display: flex; gap: 16px; font-size: 14px; font-weight: 600; } nav.top-nav a { color: var(--text-2); } nav.top-nav a:hover { color: var(--accent); text-decoration: none; } .hero { margin: 28px 0 24px; padding: 28px 24px; border-radius: var(--radius); background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; } .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; } .hero p { margin: 0; color: #cbd5e1; font-size: 15px; } .cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 20px; } .cat-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; } .cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); } .post-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; } .post-card { display: block; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; transition: border-color .15s, box-shadow .15s; color: inherit; } .post-card:hover { border-color: #93c5fd; box-shadow: 0 6px 20px rgba(15,23,42,0.06); text-decoration: none; } .post-meta { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; flex-wrap: wrap; } .cat-pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); } .post-card h2 { margin: 0 0 8px; font-size: 19px; line-height: 1.4; color: var(--text); } .post-card p { margin: 0; font-size: 14.5px; color: var(--text-2); } article.post { padding: 28px 0 48px; } article.post h1 { font-size: 28px; line-height: 1.35; margin: 10px 0 12px; letter-spacing: -0.02em; } .article-summary { padding: 16px 18px; border-radius: var(--radius); background: var(--accent-soft); border-left: 4px solid var(--accent); margin: 18px 0 24px; font-size: 14.5px; } .toc-box { padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); margin-bottom: 24px; font-size: 13.5px; } .toc-box strong { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-2); } .toc-box ul { margin: 0; padding-left: 18px; } .toc-box li { margin: 3px 0; } article.post h2 { font-size: 21px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); } article.post h3 { font-size: 17px; margin: 22px 0 8px; } article.post p { margin: 0 0 16px; font-size: 16px; } article.post ul, article.post ol { margin: 0 0 18px; padding-left: 22px; font-size: 15.5px; } article.post li { margin: 6px 0; } article.post blockquote { margin: 18px 0; padding: 14px 18px; background: var(--bg-soft); border-left: 4px solid #64748b; border-radius: 6px; color: var(--text-2); font-size: 15px; } article.post code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #0f172a; } article.post pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: var(--radius); overflow-x: auto; font-size: 13.5px; line-height: 1.6; } article.post pre code { background: none; color: inherit; padding: 0; } .chart-fig { margin: 22px 0 26px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: center; } .chart-fig img { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; } .chart-fig figcaption { margin-top: 8px; font-size: 12.5px; color: var(--text-3); } .table-wrap { overflow-x: auto; margin: 18px 0 22px; } table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; } th { background: var(--bg-soft); font-weight: 700; color: var(--text); } .faq-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; background: #fff; } .faq-q { font-weight: 700; color: var(--text); margin-bottom: 6px; } .faq-a { color: var(--text-2); font-size: 14.5px; } .disclaimer-box { margin-top: 32px; padding: 14px 16px; border-radius: var(--radius); background: #fefce8; border: 1px solid #fde047; font-size: 13px; color: #713f12; } .ad-slot { margin: 24px 0; text-align: center; min-height: 0; } .home-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; } body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px; } .home-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-bottom: 48px; } .home-main { min-width: 0; } .home-main .post-grid { margin-bottom: 0; } .home-sidebar { position: sticky; top: 76px; min-width: 0; } .home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 550px; contain: layout style; } .cal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 12px; } .cal-tab-btn { padding: 7px 8px; border-radius: 7px; border: none; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; } .cal-tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(15,23,42,0.08); } .cal-sim-banner { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; border-radius: 7px; margin-bottom: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 11px; color: var(--text-2); } .cal-sim-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; } .home-sidebar .cal-head { margin-bottom: 10px; gap: 6px; } .home-sidebar .cal-head h2 { font-size: 15.5px; } .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; } .home-sidebar .cal-nav { gap: 5px; } .home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; } .home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 54px; } .home-sidebar .cal-kpi { padding: 8px 4px; } .home-sidebar .cal-kpi .k { font-size: 10px; } .home-sidebar .cal-kpi .v { font-size: 12.5px; } .home-sidebar .cal-grid { gap: 4px; min-height: 365px; align-content: start; } .home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; } .home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; } .home-sidebar .cal-day { font-size: 10.5px; } .home-sidebar .cal-pct { font-size: 10px; letter-spacing: -0.03em; white-space: nowrap; } .home-sidebar .cal-sub { font-size: 8.5px; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; } .home-sidebar .cal-note { font-size: 10.5px; line-height: 1.45; } @media (max-width: 980px) { .home-layout { grid-template-columns: 1fr; gap: 22px; } .home-sidebar { position: static; } .home-sidebar .cal-section { margin-top: 0; padding: 18px 14px; } .home-sidebar .cal-cell { min-height: 62px; padding: 5px 4px; } .home-sidebar .cal-pct { font-size: 11.5px; } .home-sidebar .cal-sub { font-size: 9.5px; } } .cal-section { margin: 12px 0 44px; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; } .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; } .cal-head h2 { margin: 0; font-size: 18px; color: var(--text); } .cal-nav { display: flex; align-items: center; gap: 8px; } .cal-nav button { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); font-weight: 700; cursor: pointer; } .cal-nav button:hover { background: var(--accent-soft); border-color: var(--accent); } .cal-month-lbl { font-size: 15px; font-weight: 800; min-width: 96px; text-align: center; } .cal-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; } .cal-kpi { padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border); text-align: center; } .cal-kpi .k { font-size: 11.5px; color: var(--text-3); } .cal-kpi .v { font-size: 15px; font-weight: 800; margin-top: 2px; } .cal-kpi .v.pos { color: #dc2626; } .cal-kpi .v.neg { color: #2563eb; } .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } #cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cal-dow { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-3); padding: 4px 0; } .cal-dow.sun { color: #ef4444; } .cal-dow.sat { color: #3b82f6; } .cal-cell { min-height: 68px; padding: 6px 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-soft); display: flex; flex-direction: column; justify-content: space-between; } .cal-cell.empty { background: transparent; border-color: transparent; } .cal-cell.pos { background: #fef2f2; border-color: #fecaca; } .cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; } .cal-cell.flat { background: #f8fafc; border-color: #cbd5e1; } .cal-cell.untraded { background: #f8fafc; border: 1px dashed #94a3b8; opacity: 0.88; } .cal-cell.untraded .cal-day { display: flex; justify-content: space-between; align-items: center; } .cal-untraded-tag { font-size: 8.5px; padding: 0 3px; border-radius: 3px; background: #e2e8f0; color: #475569; font-weight: 700; } .cal-cell.untraded.pos .cal-pct { color: #dc2626; opacity: 0.85; } .cal-cell.untraded.neg .cal-pct { color: #2563eb; opacity: 0.85; } .cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); } .cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; } .cal-cell.pos .cal-pct { color: #dc2626; } .cal-cell.neg .cal-pct { color: #2563eb; } .cal-cell.flat .cal-pct { color: #475569; } .cal-kpi .v.flat { color: #475569; } .cal-sub { font-size: 10px; color: var(--text-3); line-height: 1.25; } .cal-note { margin-top: 10px; font-size: 11.5px; color: var(--text-3); } @media (max-width: 640px) { .cal-section { padding: 14px 10px; min-height: 520px; } .home-sidebar .cal-grid { min-height: 335px; } .cal-cell { min-height: 54px; padding: 4px 3px; } .cal-pct { font-size: 10.5px; } .cal-sub { font-size: 9px; } .cal-kpi .v { font-size: 13px; } } .search-wrap { margin: 14px 0 6px; } .search-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); font-size: 14px; outline: none; } .search-input:focus { border-color: var(--accent); background: #fff; } .breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .breadcrumb a { color: var(--text-2); } .author-box { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); display: flex; gap: 14px; align-items: flex-start; } .author-avatar { width: 44px; height: 44px; border-radius: 10px; background: #0f172a; color: #60a5fa; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; } .author-info strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 3px; } .author-info p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.55; } .related-sec { margin-top: 32px; } .related-sec h3 { margin: 0 0 12px; font-size: 16.5px; color: var(--text); } .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; } .related-card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: inherit; transition: border-color .15s; } .related-card:hover { border-color: #93c5fd; text-decoration: none; } .related-card .rc-cat { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; } .related-card .rc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; } .related-card .rc-date { font-size: 11.5px; color: var(--text-3); margin-top: 6px; } .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0 24px; padding-top: 20px; border-top: 1px solid var(--border); } .post-nav-card { display: flex; flex-direction: column; justify-content: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: inherit; transition: border-color .15s, background .15s; } .post-nav-card:hover { border-color: #93c5fd; background: #f8fafc; text-decoration: none; } .post-nav-card.next { text-align: right; } .post-nav-card.empty { background: var(--bg-soft); border-style: dashed; color: var(--text-3); pointer-events: none; } .post-nav-label { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; } .post-nav-card.empty .post-nav-label { color: var(--text-3); } .post-nav-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; } .post-nav-card.empty .post-nav-title { font-weight: 500; color: var(--text-3); } footer.site-footer { border-top: 1px solid var(--border); background: var(--bg-soft); padding: 28px 0; margin-top: 40px; font-size: 13px; color: var(--text-3); } .footer-links { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; } .footer-links a { color: var(--text-2); } @media (max-width: 640px) { .hero h1 { font-size: 22px; } article.post h1 { font-size: 23px; } article.post p { font-size: 15.5px; } .post-nav { grid-template-columns: 1fr; } .post-nav-card.next { text-align: left; } }</style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2395600840955595" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "증권 API 호출 제한(Rate Limit) 관리와 비동기 요청 큐 설계 가이드: 429 오류 차단과 주문 우선순위 분리법", "description": "파이썬 주식 자동매매 봇을 운영할 때 자주 겪는 증권사 API 초당 호출 제한(TPS)과 WebSocket 구독 슬롯 한계의 원인을 정리했습니다. 토큰 버킷(Token Bucket) 스로틀링, 주문 우선순위 큐 분리, 실전 TPS 예산 계산 예시까지 안정적인 자동화 설계 원칙을 안내합니다.", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/stock-api-rate-limit-async-queue-guide/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://pocketquantlab.com/"}, {"@type": "ListItem", "position": 2, "name": "AI 자동화 노트", "item": "https://pocketquantlab.com/category/automation/"}, {"@type": "ListItem", "position": 3, "name": "증권 API 호출 제한(Rate Limit) 관리와 비동기 요청 큐 설계 가이드: 429 오류 차단과 주문 우선순위 분리법", "item": "https://pocketquantlab.com/posts/stock-api-rate-limit-async-queue-guide/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "증권사 API 호출 제한에 걸렸을 때 HTTP 429 외에 다른 오류 코드로 내려오는 경우도 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 증권사에 따라 표준 HTTP 상태 코드인 429(Too Many Requests) 대신 HTTP 200 정상 응답 본문 내부의 사용자 정의 에러 코드(예: 초당 거래건수 초과 메시지)로 반환하거나, 500·503 일시 오류 형태로 내려주는 경우가 있습니다. 따라서 상태 코드만 보지 말고 응답 JSON의 에러 코드와 메시지까지 함께 파싱해 속도 제한 초과 여부를 판별하고 백오프를 적용해야 합니다."}}, {"@type": "Question", "name": "WebSocket 슬롯이 부족할 때 구독 종목을 몇 초마다 교체하며 돌려쓰는 방식은 괜찮은가요?", "acceptedAnswer": {"@type": "Answer", "text": "10초에서 30초마다 수십 개 종목의 구독을 해지하고 다시 등록하는 방식은 권장하지 않습니다. 구독 등록과 해지 요청 자체가 제어 패킷 제한에 걸릴 위험이 크고, 교체되는 공백 시간 동안 체결 데이터와 호가 연속성이 끊겨 분봉이나 거래량 지표를 왜곡하기 때문입니다. 슬롯이 부족하다면 변동성이 높고 보유 중인 핵심 종목만 WebSocket에 고정하고, 나머지 저빈도 감시 종목은 REST API 일괄 조회나 순환 폴링으로 분리하는 편이 훨씬 안정적입니다."}}, {"@type": "Question", "name": "여러 파이썬 봇이 하나의 계좌 키를 공유할 때 가장 간단하게 호출 제한을 지키는 방법은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "가장 이상적인 방법은 주문을 포함한 모든 API 호출을 담당하는 하나의 로컬 API 프록시 프로세스를 두고 각 봇이 그 프록시로 요청을 보내는 구조입니다. 만약 단일 서버에서 간단히 2개 정도의 프로세스만 운영한다면, 각 프로세스의 기동 시점에 정적 TPS 예산을 명시적으로 분할(예: 주문 봇에 초당 10회, 리포트 봇에 초당 3회 할당)하고 실행 시각을 겹치지 않게 스케줄링하는 것만으로도 대부분의 충돌을 막을 수 있습니다."}}]}</script>
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
+        <a href="/about/">소개</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+        <article class="post">
+          <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><a href="/category/automation/">AI 자동화 노트</a></nav>
+          <div class="post-meta">
+            <a class="cat-pill" href="/category/automation/">AI 자동화 노트</a>
+            <span>2026-12-31</span>
+            <span>·</span>
+            <span>작성: PocketQuant</span>
+            <span>·</span>
+            <span>약 3분 읽기</span>
+          </div>
+          <h1>증권 API 호출 제한(Rate Limit) 관리와 비동기 요청 큐 설계 가이드: 429 오류 차단과 주문 우선순위 분리법</h1>
+          <div class="article-summary"><strong>핵심 요약:</strong> 자동매매 봇에서 감시 종목 수가 늘어나면 시세 조회 요청이 주문 요청을 밀어내거나 HTTP 429 호출 제한 오류로 손절 타이밍을 놓치기 쉽습니다. 본 글에서는 단순 대기(sleep) 방식의 한계를 짚고, 토큰 버킷 기반 속도 제어와 우선순위 큐를 결합해 시세 수집과 긴급 주문을 안전하게 분리하는 비동기 설계 기준과 실전 예산 계산법을 정리했습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">1. 증권 API 호출 제한이 자동매매 사고로 이어지는 구조</a></li><li style="margin-left:14px"><a href="#sec-2">단순 대기(`time.sleep`) 방식의 두 가지 한계</a></li><li style="margin-left:14px"><a href="#sec-3">헤드오브라인 블로킹(Head-of-Line Blocking) 위험</a></li><li style="margin-left:0px"><a href="#sec-4">2. 호출 제한 제어 방식 비교: 고정 대기 vs 슬라이딩 윈도우 vs 토큰 버킷</a></li><li style="margin-left:14px"><a href="#sec-5">실전 봇에서 토큰 버킷이 가장 유리한 이유</a></li><li style="margin-left:0px"><a href="#sec-6">3. 주문과 시세를 분리하는 우선순위 큐(Priority Queue) 아키텍처</a></li><li style="margin-left:14px"><a href="#sec-7">API 작업의 4단계 우선순위 등급 설계</a></li><li style="margin-left:14px"><a href="#sec-8">비동기 우선순위 버킷 구현 개념 예시</a></li><li style="margin-left:0px"><a href="#sec-9">4. 실전 TPS 예산 계산 및 적용 예시 (초당 15회 제한 환경)</a></li><li style="margin-left:14px"><a href="#sec-10">단계별 예산 산출 과정</a></li><li style="margin-left:0px"><a href="#sec-11">5. REST 폴링과 WebSocket 하이브리드 운영 시 주의할 4가지 함정</a></li><li style="margin-left:0px"><a href="#sec-12">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <div class="ad-slot" data-slot="post-top"></div>
+          <blockquote><strong>핵심 요약</strong><br />파이썬 자동매매 봇에서 감시 종목이 수십 개 이상으로 늘어나면 가장 먼저 부딪히는 병목은 매매 로직이 아니라 <strong>증권사 API 호출 제한(Rate Limit)</strong>입니다. 모든 요청에 똑같이 <code>time.sleep</code>을 걸어 두면 비효율적인 대기 시간이 쌓이고, 반대로 비동기(<code>asyncio</code>)로 한꺼번에 요청을 보내면 초당 허용 횟수를 넘겨 <strong>HTTP 429(Too Many Requests)</strong> 오류와 주문 거부로 이어집니다. 이를 해결하려면 <strong>토큰 버킷(Token Bucket) 알고리즘</strong>으로 초당 호출량을 제어하되, <strong>우선순위 큐(Priority Queue)</strong>를 결합해 긴급 손절·익절 주문이 시세 조회 대기열에 밀리지 않도록 요청 경로를 분리해야 합니다.</blockquote>
+<p>개인 투자자가 파이썬으로 자동매매나 실시간 알림 봇을 처음 개발할 때는 1개에서 5개 안팎의 종목만 테스트하기 때문에 API 속도 제한을 거의 체감하지 못합니다. 하지만 유니버스를 50종목, 100종목 이상으로 넓히고 계좌 잔고 확인, 미체결 주문 감시, 분봉 데이터 수집을 동시에 돌리기 시작하면 장 시작 직후나 변동성 확대 구간에서 갑자기 API 오류가 쏟아지는 현상을 겪게 됩니다.</p>
+<p>더 치명적인 문제는 <strong>주문 요청과 시세 조회 요청이 한데 섞여 있을 때</strong> 발생합니다. 종목 스캔 요청 80건이 대기열을 점유한 상태에서 보유 종목의 손절 조건이 발동하면, 손절 주문이 앞선 시세 조회들이 모두 끝날 때까지 수 초 이상 지연될 수 있습니다. 본 글에서는 증권사 REST API와 WebSocket의 제한 구조를 정확히 이해하고, 실전 자동화 시스템에 적용할 수 있는 비동기 스로틀링과 우선순위 큐 설계 기준을 정리합니다.</p>
+<hr />
+<h2 id="sec-1">1. 증권 API 호출 제한이 자동매매 사고로 이어지는 구조</h2>
+<p>국내외 증권사 Open API는 서버 과부하를 막기 위해 두 가지 축으로 트래픽을 제한합니다. 첫째는 REST API의 <strong>초당 호출 횟수(TPS, Transactions Per Second)</strong> 또는 분당 호출 횟수(RPM) 제한이고, 둘째는 WebSocket 실시간 시세의 <strong>최대 동시 구독 종목 수(슬롯 제한)</strong>입니다.</p>
+<h3 id="sec-2">단순 대기(<code>time.sleep</code>) 방식의 두 가지 한계</h3>
+<p>초보 단계에서 가장 흔히 쓰는 방법은 매 API 호출 뒤에 <code>time.sleep(0.2)</code>처럼 고정된 지연 시간을 넣는 것입니다. 이 방식은 두 가지 측면에서 실전 자동매매에 부적합합니다.</p>
+<ul><li><strong>동기 블로킹(Blocking) 문제:</strong> <code>time.sleep</code>이 실행되는 동안 프로그램 전체가 멈추기 때문에, 시세 50건을 순차 조회하는 동안 실시간 손절 감시 루프도 함께 멈춰 버립니다.</li><li><strong>비동기 동시 발사 시 순간 초과:</strong> 그렇다고 <code>asyncio.gather</code>로 50개 종목 조회를 동시에 실행하면 0.05초 안에 50개 요청이 증권사 서버로 쏟아져 즉시 호출 제한 오류를 맞습니다. 반대로 모든 코루틴 안에 <code>await asyncio.sleep(0.1)</code>을 넣는 것만으로는 동시 실행 수 자체가 통제되지 않아 여전히 초당 제한을 넘깁니다.</li></ul>
+<h3 id="sec-3">헤드오브라인 블로킹(Head-of-Line Blocking) 위험</h3>
+<p>호출 제한을 지키기 위해 단일 FIFO(선입선출) 큐를 도입하더라도 우선순위가 없으면 문제가 남습니다. 예를 들어 100개 종목의 일봉을 새로 불러오는 저우선순위 작업이 큐에 들어간 직후 급락장에서 시장가 손절 주문이 발생하면, 손절 주문은 앞선 100개의 시세 조회가 처리될 때까지 대기해야 합니다. 따라서 <strong>속도 제어(Rate Limiting)</strong>와 <strong>우선순위 분리(Prioritization)</strong>는 반드시 하나의 구조 안에서 함께 설계되어야 합니다.</p>
+<hr />
+<h2 id="sec-4">2. 호출 제한 제어 방식 비교: 고정 대기 vs 슬라이딩 윈도우 vs 토큰 버킷</h2>
+<p>API 호출 속도를 제어하는 대표적인 알고리즘 4가지를 실전 자동매매 관점에서 비교하면 다음과 같습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>제어 방식</th><th>동작 원리</th><th>순간 버스트 처리</th><th>구현 난이도</th><th>자동매매 적합성</th></tr></thead><tbody><tr><td>고정 시간 대기 (<code>sleep</code>)</td><td>요청마다 고정 시간만큼 무조건 정지</td><td>불가능 (매번 고정 지연)</td><td>매우 낮음</td><td>낮음 (단순 배치 스크립트용)</td></tr><tr><td>고정 윈도우 카운터</td><td>1초 단위 구간별 호출 횟수만 합산</td><td>구간 경계에서 2배 몰림 위험</td><td>낮음</td><td>보통 (경계 스파이크 발생 가능)</td></tr><tr><td>슬라이딩 윈도우 로그</td><td>최근 1초간 타임스탬프 목록을 전부 추적</td><td>정확하지만 메모리·연산 증가</td><td>중간</td><td>높음 (엄격한 한도 준수 필요 시)</td></tr><tr><td>토큰 버킷 (Token Bucket)</td><td>일정 속도로 토큰이 차고 요청 시 1개 소모</td><td>버킷 용량 내에서 즉시 처리 가능</td><td>중간</td><td>매우 높음 (실전 봇 표준 패턴)</td></tr></tbody></table></div>
+<h3 id="sec-5">실전 봇에서 토큰 버킷이 가장 유리한 이유</h3>
+<p>토큰 버킷 방식은 정해진 용량(<code>capacity</code>)의 바구니에 초당 <code>rate</code> 속도로 토큰이 채워지는 구조입니다. 평소에 API를 쓰지 않고 대기하다가 급한 주문 3건에서 4건이 한꺼번에 발생하면, 버킷에 쌓여 있던 토큰을 즉시 소모해 지연 없이 주문을 전송할 수 있습니다. 반대로 대량 스캔이 이어질 때는 토큰 충전 속도에 맞춰 자연스럽게 일정한 간격으로 흐름이 조절됩니다.</p>
+<p>단, 증권사 문서에 명시된 최대 제한을 100% 그대로 채워 쓰는 것은 위험합니다. 네트워크 지연(Jitter)으로 패킷이 서버에 몰려 도착하거나, 일시적 오류로 인한 재시도 요청이 섞이면 순간적으로 서버 기준 초당 제한을 넘을 수 있기 때문입니다. 실무에서는 <strong>공식 허용 한도의 70%에서 80% 수준을 내부 목표 상한선(Safety Margin)</strong>으로 잡는 것이 안전합니다.</p>
+<hr />
+<h2 id="sec-6">3. 주문과 시세를 분리하는 우선순위 큐(Priority Queue) 아키텍처</h2>
+<p>토큰 버킷으로 전체 수도를 잠갔다면, 그 앞단에는 어떤 요청부터 물을 줄지 결정하는 <strong>우선순위 큐</strong>를 배치해야 합니다. 파이썬 표준 라이브러리의 <code>asyncio.PriorityQueue</code>를 활용하면 별도의 외부 인프라 없이도 단일 프로세스 안에서 깔끔하게 우선순위를 나눌 수 있습니다.</p>
+<h3 id="sec-7">API 작업의 4단계 우선순위 등급 설계</h3>
+<div class="table-wrap"><table><thead><tr><th>우선순위 등급</th><th>대상 API 작업</th><th>목표 응답 지연</th><th>토큰 고갈 시 처리 원칙</th></tr></thead><tbody><tr><td>1순위 (최우선)</td><td>손절 주문, 익절 주문, 미체결 취소</td><td>0.1초 이내</td><td>예비 토큰까지 사용해 즉시 실행</td></tr><tr><td>2순위 (높음)</td><td>신규 진입 주문, 주문 체결 결과 확인</td><td>0.3초 이내</td><td>시세 조회 요청보다 먼저 토큰 배정</td></tr><tr><td>3순위 (보통)</td><td>보유 종목 현재가 조회, 계좌 예수금 동기화</td><td>1초에서 3초</td><td>일반 버킷에서 순차 처리</td></tr><tr><td>4순위 (낮음)</td><td>전체 후보군 스캔, 과거 분봉·일봉 백필</td><td>수 초 이상 허용</td><td>상위 대기열이 비어 있을 때만 실행</td></tr></tbody></table></div>
+<h3 id="sec-8">비동기 우선순위 버킷 구현 개념 예시</h3>
+<p>아래 코드는 개인 전략 로직과 무관한 순수 범용 파이썬 표준 패턴으로, 우선순위와 토큰 버킷을 결합해 비동기 요청을 안전하게 조절하는 구조를 보여 줍니다.</p>
+<pre><code>import asyncio
+import itertools
+import time
+
+
+class PriorityRateLimiter:
+    def __init__(self, rate_per_sec: float, capacity: int, reserved_tokens: int = 2):
+        self.rate = rate_per_sec
+        self.capacity = float(capacity)
+        self.reserved = float(reserved_tokens)
+        self.tokens = float(capacity)
+        self.updated_at = time.monotonic()
+        self.queue = asyncio.PriorityQueue()
+        self._seq = itertools.count()
+
+    def _refill(self) -&gt; None:
+        now = time.monotonic()
+        elapsed = now - self.updated_at
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.updated_at = now
+
+    async def submit(self, priority: int, coro_factory):
+        loop = asyncio.get_running_loop()
+        fut = loop.create_future()
+        # 우선순위가 같으면 먼저 들어온 요청 순(FIFO)으로 처리하기 위해 일련번호 추가
+        await self.queue.put((priority, next(self._seq), coro_factory, fut))
+        return await fut
+
+    async def worker(self) -&gt; None:
+        while True:
+            priority, _, coro_factory, fut = await self.queue.get()
+            try:
+                while True:
+                    self._refill()
+                    # 2순위 이하 일반 요청은 긴급 주문용 예비 토큰(reserved)을 침범하지 않음
+                    required = 1.0 if priority &lt;= 1 else 1.0 + self.reserved
+                    if self.tokens &gt;= required:
+                        self.tokens -= 1.0
+                        break
+                    wait_sec = (required - self.tokens) / self.rate
+                    await asyncio.sleep(max(0.01, wait_sec))
+
+                result = await coro_factory()
+                if not fut.done():
+                    fut.set_result(result)
+            except Exception as exc:
+                if not fut.done():
+                    fut.set_exception(exc)
+            finally:
+                self.queue.task_done()</code></pre>
+<p>이 패턴에서 주목할 점은 <code>reserved_tokens</code> 개념입니다. 만약 시세 스캔 작업(4순위)이 버킷의 마지막 토큰까지 모두 써 버리면, 직후에 1순위 손절 주문이 들어왔을 때 토큰이 다시 찰 때까지 기다려야 합니다. 반면 2순위 이하 요청에 대해서는 버킷에 최소 2개에서 3개의 예비 토큰이 남아 있을 때만 실행을 허용하면, 긴급 주문이 들어오는 순간 예비 토큰을 바로 꺼내 대기 시간 없이 발사할 수 있습니다.</p>
+<hr />
+<h2 id="sec-9">4. 실전 TPS 예산 계산 및 적용 예시 (초당 15회 제한 환경)</h2>
+<p>실제 운영 환경을 가정해 숫자로 호출 예산을 계산해 봅시다. 예를 들어 사용하는 증권사의 REST API 공식 제한이 <strong>초당 20회</strong>이고, WebSocket 동시 구독 가능 종목이 <strong>최대 40종목</strong>이라고 가정합니다. 현재 보유 중인 포지션은 3종목, 장중 추적해야 할 전체 감시 후보군은 120종목입니다.</p>
+<h3 id="sec-10">단계별 예산 산출 과정</h3>
+<ol><li><strong>안전 마진 적용된 실사용 TPS 상한 계산:</strong></li></ol>
+<p>공식 제한 초당 20회에서 네트워크 지터와 재시도 여유분 25%를 빼면 실사용 가능한 총 예산은 <strong>초당 15회</strong>(<code>20 × 0.75 = 15</code>)가 됩니다.</p>
+<ol><li><strong>WebSocket과 REST 대상 분리 (하이브리드 배분):</strong></li></ol>
+<p>실시간 체결이 가장 중요한 보유 종목 3개와 상위 핵심 후보 37개, 총 40종목은 WebSocket 슬롯에 올려 REST 폴링 부담에서 완전히 제외합니다. 그러면 REST API로 주기적 시세를 확인해야 하는 종목은 <strong>나머지 80종목</strong>(<code>120 - 40 = 80</code>)으로 줄어듭니다.</p>
+<ol><li><strong>고정 지출과 예비 슬롯 차감:</strong></li></ol>
+<ul><li>1순위 긴급 주문 및 취소용 예비 용량: 초당 3회 유보</li><li>계좌 잔고·미체결 동기화: 5초마다 2회 호출하므로 평균 <strong>초당 0.4회</strong> 소모</li><li>따라서 순수하게 후보군 80종목 스캔(4순위)에 배분할 수 있는 가용 예산은 약 <strong>초당 11.6회</strong>(<code>15 - 3 - 0.4</code>)이며, 보수적으로 <strong>초당 10회</strong>로 제한합니다.</li></ul>
+<ol><li><strong>전체 순환 주기 검증:</strong></li></ol>
+<p>80종목을 초당 10회 속도로 순환 조회하면 1바퀴를 도는 데 <strong>8.0초</strong>(<code>80 ÷ 10</code>)가 걸립니다. 만약 모든 120종목을 한꺼번에 REST <code>gather</code>로 호출했다면 1초에 120회가 몰려 100% HTTP 429 차단을 맞았겠지만, 하이브리드 분배와 토큰 버킷을 거치면 핵심 40종목은 0.1초 단위로 실시간 감시하고 나머지 80종목은 8초 주기로 안전하게 갱신하면서도 손절 주문은 0.1초 안에 처리할 수 있습니다.</p>
+<hr />
+<h2 id="sec-11">5. REST 폴링과 WebSocket 하이브리드 운영 시 주의할 4가지 함정</h2>
+<p>큐와 버킷을 구축한 뒤에도 실제 장중 환경에서는 예상치 못한 경로로 호출 제한이 터지는 경우가 많습니다. 운영 전 아래 4가지 항목을 반드시 점검해야 합니다.</p>
+<ol><li><strong>재시도 폭풍(Retry Storm):</strong> 429 오류나 일시적 타임아웃이 발생했을 때 대기 없이 즉시 <code>while</code> 루프로 재요청을 보내면 오류가 눈덩이처럼 불어납니다. 재시도 요청 역시 반드시 동일한 <code>RateLimiter</code> 큐를 통과하게 만들고, <strong>지수 백오프(1초, 2초, 4초)</strong>에 무작위 지터(Jitter)를 더해 재요청 시점을 분산해야 합니다.</li><li><strong>멀티 프로세스 간 한도 공유 누락:</strong> 하나의 계좌(또는 동일 App Key)에 대해 종가 매매 스크립트, 장중 감시 스크립트, 잔고 리포트 스크립트를 별도 프로세스로 동시에 띄우면 각 프로세스의 버킷이 서로의 호출량을 모릅니다. 한도는 프로세스 단위가 아니라 <strong>계좌 키 단위</strong>로 산정되므로, 여러 스크립트가 공존한다면 API 게이트웨이 역할을 하는 단일 데몬을 두거나 각 프로세스의 합산 TPS가 한도를 넘지 않게 예산을 쪼개야 합니다.</li><li><strong>WebSocket 구독 변경 패킷 제한 간과:</strong> WebSocket은 연결된 뒤 시세를 받는 데는 REST TPS를 쓰지 않지만, 구독 종목을 실시간으로 등록(<code>SUBSCRIBE</code>)하거나 해제(<code>UNSUBSCRIBE</code>)하는 제어 메시지 자체에도 초당·분당 전송 제한이 걸려 있는 경우가 많습니다. 장 시작 직후 40개 종목을 한 번에 등록할 때도 0.05초에서 0.1초 간격으로 천천히 나누어 등록하는 것이 안전합니다.</li><li><strong>피크 시간대 응답 지연 편차:</strong> 09시 00분 개장 직후 5분과 15시 20분 동시호가 직전에는 증권사 서버 자체의 응답 시간이 평상시 50ms에서 300ms 이상으로 길어집니다. 응답이 늦어질수록 동시 미완료 요청(In-flight Request)이 쌓이므로, <code>asyncio.Semaphore</code>를 함께 걸어 동시에 열려 있는 HTTP 커넥션 개수 상한(예: 최대 5개에서 8개)도 같이 제한하는 것이 좋습니다.</li></ol>
+<hr />
+<h2 id="sec-12">자주 묻는 질문 (FAQ)</h2>
+<div class="faq-item"><div class="faq-q">Q. 증권사 API 호출 제한에 걸렸을 때 HTTP 429 외에 다른 오류 코드로 내려오는 경우도 있나요?</div><div class="faq-a">네, 증권사에 따라 표준 HTTP 상태 코드인 429(Too Many Requests) 대신 HTTP 200 정상 응답 본문 내부의 사용자 정의 에러 코드(예: 초당 거래건수 초과 메시지)로 반환하거나, 500·503 일시 오류 형태로 내려주는 경우가 있습니다. 따라서 상태 코드만 보지 말고 응답 JSON의 에러 코드와 메시지까지 함께 파싱해 속도 제한 초과 여부를 판별하고 백오프를 적용해야 합니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. WebSocket 슬롯이 부족할 때 구독 종목을 몇 초마다 교체하며 돌려쓰는 방식은 괜찮은가요?</div><div class="faq-a">10초에서 30초마다 수십 개 종목의 구독을 해지하고 다시 등록하는 방식은 권장하지 않습니다. 구독 등록과 해지 요청 자체가 제어 패킷 제한에 걸릴 위험이 크고, 교체되는 공백 시간 동안 체결 데이터와 호가 연속성이 끊겨 분봉이나 거래량 지표를 왜곡하기 때문입니다. 슬롯이 부족하다면 변동성이 높고 보유 중인 핵심 종목만 WebSocket에 고정하고, 나머지 저빈도 감시 종목은 REST API 일괄 조회나 순환 폴링으로 분리하는 편이 훨씬 안정적입니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 여러 파이썬 봇이 하나의 계좌 키를 공유할 때 가장 간단하게 호출 제한을 지키는 방법은 무엇인가요?</div><div class="faq-a">가장 이상적인 방법은 주문을 포함한 모든 API 호출을 담당하는 하나의 로컬 API 프록시 프로세스를 두고 각 봇이 그 프록시로 요청을 보내는 구조입니다. 만약 단일 서버에서 간단히 2개 정도의 프로세스만 운영한다면, 각 프로세스의 기동 시점에 정적 TPS 예산을 명시적으로 분할(예: 주문 봇에 초당 10회, 리포트 봇에 초당 3회 할당)하고 실행 시각을 겹치지 않게 스케줄링하는 것만으로도 대부분의 충돌을 막을 수 있습니다.</div></div>
+          <nav class="post-nav" aria-label="이전 글과 다음 글"><a class="post-nav-card prev" href="/posts/stock-trading-bot-fault-tolerance-4-safeguards/"><span class="post-nav-label">&larr; 이전 AI 자동화 노트</span><span class="post-nav-title">주식 자동매매 봇 장애 대응 가이드: API 토큰 만료·네트워크 끊김·중복 주문을 막는 4가지 안전장치</span></a><div class="post-nav-card next empty"><span class="post-nav-label">다음 AI 자동화 노트 &rarr;</span><span class="post-nav-title">최신 글입니다</span></div></nav>
+          <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="author-box"><div class="author-avatar">PQ</div><div class="author-info"><strong>PocketQuant (포켓퀀트)</strong><p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. <a href="/about/">연구소 소개 보기 &rarr;</a></p></div></div>
+          <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid"><a class="related-card" href="/posts/stock-trading-bot-fault-tolerance-4-safeguards/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">주식 자동매매 봇 장애 대응 가이드: API 토큰 만료·네트워크 끊김·중복 주문을 막는 4가지 안전장치</div><div class="rc-date">2026-12-29 · 약 2분</div></a><a class="related-card" href="/posts/ai-closing-bet-bot-overhaul-and-universe-audit/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">퇴근 후 AI와 종가베팅 봇 대수술: 2,469종목 백테스트부터 코스피·코스닥 오분류 52건 수정까지</div><div class="rc-date">2026-12-29 · 약 2분</div></a><a class="related-card" href="/posts/retail-quant-auto-trading-architecture-guide/"><div class="rc-cat">AI 자동화 노트</div><div class="rc-title">직장인 소액 퀀트 자동매매 시스템 아키텍처 가이드: 데이터 수집부터 조건주문과 복기 파이프라인까지</div><div class="rc-date">2026-12-28 · 약 1분</div></a></div></section>
+          <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
+        </article>
+        
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© 2026 PocketQuant (포켓퀀트). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>
