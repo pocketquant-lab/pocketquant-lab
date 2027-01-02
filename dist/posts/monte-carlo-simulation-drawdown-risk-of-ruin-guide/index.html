@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>몬테카를로 시뮬레이션(Monte Carlo Simulation)으로 백테스트 검증하기: 최대낙폭(MDD) 분포와 파산 확률 계산법 | PocketQuant</title>
+  <meta name="description" content="단일 백테스트 곡선만 보고 실전에 투입하면 예상 밖의 연속 손실에 무너지기 쉽습니다. 거래 순서 셔플과 부트스트랩 리샘플링 기반 몬테카를로 시뮬레이션으로 백분위 MDD, 최대 연속 손실, 파산 확률을 계산하는 실전 검증법을 정리했습니다." />
+  <meta name="author" content="PocketQuant" />
+  <meta name="naver-site-verification" content="cbf47c90bc3d180f01a8ff0ec5d630e79c8efd18" />
+  <link rel="canonical" href="https://pocketquantlab.com/posts/monte-carlo-simulation-drawdown-risk-of-ruin-guide/" />
+  <link rel="alternate" type="application/rss+xml" title="PocketQuant RSS" href="https://pocketquantlab.com/rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PocketQuant" />
+  <meta property="og:title" content="몬테카를로 시뮬레이션(Monte Carlo Simulation)으로 백테스트 검증하기: 최대낙폭(MDD) 분포와 파산 확률 계산법 | PocketQuant" />
+  <meta property="og:description" content="단일 백테스트 곡선만 보고 실전에 투입하면 예상 밖의 연속 손실에 무너지기 쉽습니다. 거래 순서 셔플과 부트스트랩 리샘플링 기반 몬테카를로 시뮬레이션으로 백분위 MDD, 최대 연속 손실, 파산 확률을 계산하는 실전 검증법을 정리했습니다." />
+  <meta property="og:url" content="https://pocketquantlab.com/posts/monte-carlo-simulation-drawdown-risk-of-ruin-guide/" />
+  <meta property="og:image" content="https://pocketquantlab.com/images/og-monte-carlo-simulation-drawdown-risk-of-ruin-guide-826efde6.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://pocketquantlab.com/images/og-monte-carlo-simulation-drawdown-risk-of-ruin-guide-826efde6.png" />
+  <style>:root { --bg: #ffffff; --bg-soft: #f8fafc; --border: #e2e8f0; --text: #0f172a; --text-2: #475569; --text-3: #64748b; --accent: #2563eb; --accent-soft: #eff6ff; --radius: 12px; } * { box-sizing: border-box; } html { overflow-y: scroll; scrollbar-gutter: stable; } body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; line-height: 1.75; -webkit-font-smoothing: antialiased; } a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; } .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; } header.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); } .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; max-width: 860px; margin: 0 auto; flex-wrap: wrap; } .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--text); } .brand:hover { text-decoration: none; } .brand-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); } nav.top-nav { display: flex; gap: 16px; font-size: 14px; font-weight: 600; } nav.top-nav a { color: var(--text-2); } nav.top-nav a:hover { color: var(--accent); text-decoration: none; } .hero { margin: 28px 0 24px; padding: 28px 24px; border-radius: var(--radius); background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; } .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; } .hero p { margin: 0; color: #cbd5e1; font-size: 15px; } .cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 20px; } .cat-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; } .cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); } .post-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; } .post-card { display: block; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; transition: border-color .15s, box-shadow .15s; color: inherit; } .post-card:hover { border-color: #93c5fd; box-shadow: 0 6px 20px rgba(15,23,42,0.06); text-decoration: none; } .post-meta { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; flex-wrap: wrap; } .cat-pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); } .post-card h2 { margin: 0 0 8px; font-size: 19px; line-height: 1.4; color: var(--text); } .post-card p { margin: 0; font-size: 14.5px; color: var(--text-2); } article.post { padding: 28px 0 48px; } article.post h1 { font-size: 28px; line-height: 1.35; margin: 10px 0 12px; letter-spacing: -0.02em; } .article-summary { padding: 16px 18px; border-radius: var(--radius); background: var(--accent-soft); border-left: 4px solid var(--accent); margin: 18px 0 24px; font-size: 14.5px; } .toc-box { padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); margin-bottom: 24px; font-size: 13.5px; } .toc-box strong { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-2); } .toc-box ul { margin: 0; padding-left: 18px; } .toc-box li { margin: 3px 0; } article.post h2 { font-size: 21px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); } article.post h3 { font-size: 17px; margin: 22px 0 8px; } article.post p { margin: 0 0 16px; font-size: 16px; } article.post ul, article.post ol { margin: 0 0 18px; padding-left: 22px; font-size: 15.5px; } article.post li { margin: 6px 0; } article.post blockquote { margin: 18px 0; padding: 14px 18px; background: var(--bg-soft); border-left: 4px solid #64748b; border-radius: 6px; color: var(--text-2); font-size: 15px; } article.post code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #0f172a; } article.post pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: var(--radius); overflow-x: auto; font-size: 13.5px; line-height: 1.6; } article.post pre code { background: none; color: inherit; padding: 0; } .chart-fig { margin: 22px 0 26px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: center; } .chart-fig img { width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto; } .chart-fig figcaption { margin-top: 8px; font-size: 12.5px; color: var(--text-3); } .table-wrap { overflow-x: auto; margin: 18px 0 22px; } table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; } th { background: var(--bg-soft); font-weight: 700; color: var(--text); } .faq-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; background: #fff; } .faq-q { font-weight: 700; color: var(--text); margin-bottom: 6px; } .faq-a { color: var(--text-2); font-size: 14.5px; } .disclaimer-box { margin-top: 32px; padding: 14px 16px; border-radius: var(--radius); background: #fefce8; border: 1px solid #fde047; font-size: 13px; color: #713f12; } .ad-slot { margin: 24px 0; text-align: center; min-height: 0; } .home-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; } body.is-wide .header-inner, body.is-wide .site-footer .wrap { max-width: 1180px; } .home-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-bottom: 48px; } .home-main { min-width: 0; } .home-main .post-grid { margin-bottom: 0; } .home-sidebar { position: sticky; top: 76px; min-width: 0; } .home-sidebar .cal-section { margin: 14px 0 0; padding: 16px 14px; min-height: 550px; contain: layout style; } .cal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 12px; } .cal-tab-btn { padding: 7px 8px; border-radius: 7px; border: none; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; } .cal-tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(15,23,42,0.08); } .cal-sim-banner { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; border-radius: 7px; margin-bottom: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 11px; color: var(--text-2); } .cal-sim-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; } .home-sidebar .cal-head { margin-bottom: 10px; gap: 6px; } .home-sidebar .cal-head h2 { font-size: 15.5px; } .home-sidebar .cal-month-lbl { font-size: 13.5px; min-width: 78px; } .home-sidebar .cal-nav { gap: 5px; } .home-sidebar .cal-nav button { padding: 3px 8px; font-size: 12px; } .home-sidebar .cal-kpis { gap: 6px; margin-bottom: 10px; min-height: 54px; } .home-sidebar .cal-kpi { padding: 8px 4px; } .home-sidebar .cal-kpi .k { font-size: 10px; } .home-sidebar .cal-kpi .v { font-size: 12.5px; } .home-sidebar .cal-grid { gap: 4px; min-height: 365px; align-content: start; } .home-sidebar .cal-dow { font-size: 10.5px; padding: 3px 0; } .home-sidebar .cal-cell { min-height: 58px; padding: 4px 3px; border-radius: 6px; min-width: 0; overflow: hidden; } .home-sidebar .cal-day { font-size: 10.5px; } .home-sidebar .cal-pct { font-size: 10px; letter-spacing: -0.03em; white-space: nowrap; } .home-sidebar .cal-sub { font-size: 8.5px; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; } .home-sidebar .cal-note { font-size: 10.5px; line-height: 1.45; } @media (max-width: 980px) { .home-layout { grid-template-columns: 1fr; gap: 22px; } .home-sidebar { position: static; } .home-sidebar .cal-section { margin-top: 0; padding: 18px 14px; } .home-sidebar .cal-cell { min-height: 62px; padding: 5px 4px; } .home-sidebar .cal-pct { font-size: 11.5px; } .home-sidebar .cal-sub { font-size: 9.5px; } } .cal-section { margin: 12px 0 44px; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; } .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; } .cal-head h2 { margin: 0; font-size: 18px; color: var(--text); } .cal-nav { display: flex; align-items: center; gap: 8px; } .cal-nav button { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); font-weight: 700; cursor: pointer; } .cal-nav button:hover { background: var(--accent-soft); border-color: var(--accent); } .cal-month-lbl { font-size: 15px; font-weight: 800; min-width: 96px; text-align: center; } .cal-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; } .cal-kpi { padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border); text-align: center; } .cal-kpi .k { font-size: 11.5px; color: var(--text-3); } .cal-kpi .v { font-size: 15px; font-weight: 800; margin-top: 2px; } .cal-kpi .v.pos { color: #dc2626; } .cal-kpi .v.neg { color: #2563eb; } .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } #cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cal-dow { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-3); padding: 4px 0; } .cal-dow.sun { color: #ef4444; } .cal-dow.sat { color: #3b82f6; } .cal-cell { min-height: 68px; padding: 6px 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-soft); display: flex; flex-direction: column; justify-content: space-between; } .cal-cell.empty { background: transparent; border-color: transparent; } .cal-cell.pos { background: #fef2f2; border-color: #fecaca; } .cal-cell.neg { background: #eff6ff; border-color: #bfdbfe; } .cal-cell.flat { background: #f8fafc; border-color: #cbd5e1; } .cal-cell.untraded { background: #f8fafc; border: 1px dashed #94a3b8; opacity: 0.88; } .cal-cell.untraded .cal-day { display: flex; justify-content: space-between; align-items: center; } .cal-untraded-tag { font-size: 8.5px; padding: 0 3px; border-radius: 3px; background: #e2e8f0; color: #475569; font-weight: 700; } .cal-cell.untraded.pos .cal-pct { color: #dc2626; opacity: 0.85; } .cal-cell.untraded.neg .cal-pct { color: #2563eb; opacity: 0.85; } .cal-day { font-size: 11.5px; font-weight: 700; color: var(--text-2); } .cal-pct { font-size: 12.5px; font-weight: 800; line-height: 1.2; } .cal-cell.pos .cal-pct { color: #dc2626; } .cal-cell.neg .cal-pct { color: #2563eb; } .cal-cell.flat .cal-pct { color: #475569; } .cal-kpi .v.flat { color: #475569; } .cal-sub { font-size: 10px; color: var(--text-3); line-height: 1.25; } .cal-note { margin-top: 10px; font-size: 11.5px; color: var(--text-3); } @media (max-width: 640px) { .cal-section { padding: 14px 10px; min-height: 520px; } .home-sidebar .cal-grid { min-height: 335px; } .cal-cell { min-height: 54px; padding: 4px 3px; } .cal-pct { font-size: 10.5px; } .cal-sub { font-size: 9px; } .cal-kpi .v { font-size: 13px; } } .search-wrap { margin: 14px 0 6px; } .search-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); font-size: 14px; outline: none; } .search-input:focus { border-color: var(--accent); background: #fff; } .breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .breadcrumb a { color: var(--text-2); } .author-box { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); display: flex; gap: 14px; align-items: flex-start; } .author-avatar { width: 44px; height: 44px; border-radius: 10px; background: #0f172a; color: #60a5fa; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; } .author-info strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 3px; } .author-info p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.55; } .related-sec { margin-top: 32px; } .related-sec h3 { margin: 0 0 12px; font-size: 16.5px; color: var(--text); } .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; } .related-card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: inherit; transition: border-color .15s; } .related-card:hover { border-color: #93c5fd; text-decoration: none; } .related-card .rc-cat { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; } .related-card .rc-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; } .related-card .rc-date { font-size: 11.5px; color: var(--text-3); margin-top: 6px; } .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 28px 0 24px; padding-top: 20px; border-top: 1px solid var(--border); } .post-nav-card { display: flex; flex-direction: column; justify-content: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: inherit; transition: border-color .15s, background .15s; } .post-nav-card:hover { border-color: #93c5fd; background: #f8fafc; text-decoration: none; } .post-nav-card.next { text-align: right; } .post-nav-card.empty { background: var(--bg-soft); border-style: dashed; color: var(--text-3); pointer-events: none; } .post-nav-label { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; } .post-nav-card.empty .post-nav-label { color: var(--text-3); } .post-nav-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; } .post-nav-card.empty .post-nav-title { font-weight: 500; color: var(--text-3); } footer.site-footer { border-top: 1px solid var(--border); background: var(--bg-soft); padding: 28px 0; margin-top: 40px; font-size: 13px; color: var(--text-3); } .footer-links { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; } .footer-links a { color: var(--text-2); } @media (max-width: 640px) { .hero h1 { font-size: 22px; } article.post h1 { font-size: 23px; } article.post p { font-size: 15.5px; } .post-nav { grid-template-columns: 1fr; } .post-nav-card.next { text-align: left; } }</style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2395600840955595" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "몬테카를로 시뮬레이션(Monte Carlo Simulation)으로 백테스트 검증하기: 최대낙폭(MDD) 분포와 파산 확률 계산법", "description": "단일 백테스트 곡선만 보고 실전에 투입하면 예상 밖의 연속 손실에 무너지기 쉽습니다. 거래 순서 셔플과 부트스트랩 리샘플링 기반 몬테카를로 시뮬레이션으로 백분위 MDD, 최대 연속 손실, 파산 확률을 계산하는 실전 검증법을 정리했습니다.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "author": {"@type": "Organization", "name": "PocketQuant"}, "publisher": {"@type": "Organization", "name": "PocketQuant"}, "mainEntityOfPage": "https://pocketquantlab.com/posts/monte-carlo-simulation-drawdown-risk-of-ruin-guide/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://pocketquantlab.com/"}, {"@type": "ListItem", "position": 2, "name": "투자 규칙 백테스트", "item": "https://pocketquantlab.com/category/backtest/"}, {"@type": "ListItem", "position": 3, "name": "몬테카를로 시뮬레이션(Monte Carlo Simulation)으로 백테스트 검증하기: 최대낙폭(MDD) 분포와 파산 확률 계산법", "item": "https://pocketquantlab.com/posts/monte-carlo-simulation-drawdown-risk-of-ruin-guide/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "몬테카를로 시뮬레이션은 최소 몇 회 이상 반복해야 통계적으로 안정적인 결과를 얻나요?", "acceptedAnswer": {"@type": "Answer", "text": "중앙값(50퍼센트)이나 평균을 볼 때는 1,000회로도 어느 정도 수렴하지만, 자금관리에 핵심이 되는 상위 95퍼센트와 99퍼센트 꼬리 구간(MDD_95, MDD_99)은 반복 횟수가 적으면 실행할 때마다 수치가 흔들립니다. 실무에서는 최소 5,000회에서 10,000회 이상 반복하는 것을 권장하며, 파이썬 표준 라이브러리 기준으로 200거래 10,000회 연산은 0.5초 내외로 완료되므로 10,000회를 기본값으로 두는 것이 좋습니다."}}, {"@type": "Question", "name": "단순 순서 셔플과 부트스트랩 복원 추출 중 실전 검증에서는 무엇을 더 신뢰해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "실전 투자 전 리스크 점검에는 부트스트랩 복원 추출을 더 우선해야 합니다. 단순 순서 셔플은 과거 200건의 수익과 손실 개수를 그대로 고정한 채 순서만 바꾸므로 미래에 승률이 일시적으로 떨어지는 변동을 반영하지 못합니다. 반면 부트스트랩은 과거 데이터와 같은 확률 모형 안에서 표본 오차로 손실 거래가 더 많이 뽑히는 불운한 구간까지 포함하므로 보수적인 리스크 예산 설계에 훨씬 적합합니다."}}, {"@type": "Question", "name": "실제 주식 시장에서는 하락장에서 손실이 연달아 몰리는데, 무작위 추출이 이런 장세 집중 현상을 놓치지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "맞습니다. 개별 거래 단위 무작위 추출은 각 거래가 서로 독립적이라고 가정하기 때문에, 약세장에서 손실이 며칠에서 몇 주간 군집을 이루는 자기상관(Autocorrelation) 특성을 과소평가할 수 있습니다. 이를 보완하려면 개별 거래가 아니라 연속된 5거래에서 10거래를 하나의 블록으로 묶어 추출하거나, 일간 포트폴리오 수익률 시계열을 주간 단위로 묶어 리샘플링하는 블록 부트스트랩(Block Bootstrap)을 병행해야 현실적인 최악 낙폭에 근접할 수 있습니다."}}]}</script>
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PocketQuant <span class="brand-badge">포켓퀀트</span></a>
+      <nav class="top-nav">
+        <a href="/">전체글</a>
+        <a href="/category/backtest/">백테스트</a>
+        <a href="/category/review/">실전복기</a>
+        <a href="/category/automation/">자동화노트</a>
+        <a href="/about/">소개</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+        <article class="post">
+          <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">홈</a><span>&rsaquo;</span><a href="/category/backtest/">투자 규칙 백테스트</a></nav>
+          <div class="post-meta">
+            <a class="cat-pill" href="/category/backtest/">투자 규칙 백테스트</a>
+            <span>2027-01-02</span>
+            <span>·</span>
+            <span>작성: PocketQuant</span>
+            <span>·</span>
+            <span>약 4분 읽기</span>
+          </div>
+          <h1>몬테카를로 시뮬레이션(Monte Carlo Simulation)으로 백테스트 검증하기: 최대낙폭(MDD) 분포와 파산 확률 계산법</h1>
+          <div class="article-summary"><strong>핵심 요약:</strong> 과거 백테스트에서 확인된 단일 최대낙폭(MDD)은 수많은 가능한 시나리오 중 단 하나의 순서가 만들어낸 결과일 뿐입니다. 본 글에서는 거래 내역을 무작위로 재배열하거나 복원 추출하는 몬테카를로 시뮬레이션 원리를 설명하고, 95퍼센트 및 99퍼센트 신뢰수준의 예상 최대낙폭, 최대 연속 손실, 파산 확률을 산출해 포지션 크기와 중단 기준을 결정하는 실무 가이드를 정리했습니다.</div>
+          <div class="toc-box"><strong>목차</strong><ul><li style="margin-left:0px"><a href="#sec-1">1. 단일 백테스트 곡선이 위험한 이유: 역사는 한 번만 쓰였다</a></li><li style="margin-left:14px"><a href="#sec-2">같은 승률, 전혀 다른 생존 곡선</a></li><li style="margin-left:0px"><a href="#sec-3">2. 몬테카를로 시뮬레이션 핵심 기법 3가지 비교</a></li><li style="margin-left:14px"><a href="#sec-4">어떤 기법을 기본으로 써야 할까</a></li><li style="margin-left:0px"><a href="#sec-5">3. 실전 계산 예시: 승률 48퍼센트, 손익비 1.6 전략의 리스크 분포 측정</a></li><li style="margin-left:14px"><a href="#sec-6">이론적 최대 연속 손실 횟수 계산</a></li><li style="margin-left:14px"><a href="#sec-7">10,000회 시뮬레이션 결과 비교 (포지션 리스크 비중별)</a></li><li style="margin-left:0px"><a href="#sec-8">4. 파이썬 표준 라이브러리로 구현하는 부트스트랩 시뮬레이션</a></li><li style="margin-left:14px"><a href="#sec-9">실전 자금관리와 중단 기준 세우기</a></li><li style="margin-left:0px"><a href="#sec-10">5. 몬테카를로 검증 시 흔히 저지르는 4가지 실수</a></li><li style="margin-left:0px"><a href="#sec-11">자주 묻는 질문 (FAQ)</a></li></ul></div>
+          <div class="ad-slot" data-slot="post-top"></div>
+          <blockquote><strong>핵심 요약</strong><br />과거 데이터로 돌린 단일 백테스트의 최대낙폭(MDD)은 수많은 가능한 매매 순서 중 우연히 나타난 단 하나의 경로일 뿐입니다. 동일한 승률과 손익비를 가진 전략이라도 수익과 손실이 배열되는 순서에 따라 실제 계좌가 겪는 최대낙폭은 두 배 이상 벌어질 수 있습니다. <strong>몬테카를로 시뮬레이션(Monte Carlo Simulation)</strong>은 과거 거래 결과를 수천 회 이상 무작위로 재배열하거나 복원 추출하여, 단일 숫자가 아닌 <strong>백분위별 MDD 분포, 최대 연속 손실 횟수, 목표 낙폭 도달(파산) 확률</strong>을 사전에 계량화하는 검증 기법입니다. 실전 투자 비중과 전략 중단 기준은 백테스트의 평균값이 아니라 시뮬레이션 상위 95퍼센트 또는 99퍼센트 최악 시나리오를 버틸 수 있는 수준으로 설계해야 합니다.</blockquote>
+<p>백테스트 보고서에서 누적 수익률 +45퍼센트, 최대낙폭(MDD) -8.5퍼센트라는 깔끔한 숫자를 확인하고 실전 계좌를 연결했는데, 불과 몇 주 만에 -15퍼센트가 넘는 손실을 맞고 전략을 꺼버린 경험은 퀀트 투자자라면 누구나 한 번쯤 겪습니다. 전략 자체에 치명적 오류가 없었음에도 이런 현상이 일어나는 가장 흔한 이유는 <strong>수익 순서 리스크(Sequence of Returns Risk)</strong> 때문입니다.</p>
+<p>역사적 백테스트는 과거 시장이 보여준 단 한 번의 순서만 기록합니다. 만약 과거 테스트 기간에는 손실 3건 뒤에 수익 2건이 번갈아 나오며 낙폭이 얕게 지나갔다면, 보고서상 MDD는 실제 전략이 내재한 위험보다 훨씬 작게 보입니다. 반대로 실전에 투입하자마자 동일한 확률 구조 안에서 손실 거래가 9번 연달아 터지면, 투자자는 전략이 고장 났다고 오판하거나 계좌 자금이 크게 훼손됩니다. 본 글에서는 단일 곡선의 착시를 걷어내고 전략의 진짜 내구성을 검증하는 몬테카를로 시뮬레이션의 원리와 실전 계산법을 단계별로 정리합니다.</p>
+<hr />
+<h2 id="sec-1">1. 단일 백테스트 곡선이 위험한 이유: 역사는 한 번만 쓰였다</h2>
+<p>단순 산술 수익률 기준으로 생각하면 거래 순서가 최종 수익에 영향을 주지 않는 것처럼 보입니다. 예를 들어 100번의 매매에서 50번은 +2퍼센트를 얻고 50번은 -1퍼센트를 잃었다면, 매매 순서를 어떻게 섞더라도 단리 누적 합계는 동일합니다. 그러나 <strong>복리 수익률과 최대낙폭(MDD)</strong>은 거래 순서에 극도로 민감합니다.</p>
+<h3 id="sec-2">같은 승률, 전혀 다른 생존 곡선</h3>
+<p>승률 50퍼센트, 수익 시 +2.0퍼센트, 손실 시 -1.0퍼센트인 전략을 가정해 봅시다. 총 100회 매매 중 50승 50패의 결과가 동일하더라도 두 가지 극단적인 배열을 비교하면 체감 위험이 완전히 달라집니다.</p>
+<ul><li><strong>유리한 순서(초반 연승 또는 승패 교차):</strong> 1승 1패가 규칙적으로 반복되면 계좌는 큰 굴곡 없이 우상향합니다. 이 경우 백테스트상 최대낙폭은 -2퍼센트 안팎에 그칩니다.</li><li><strong>불리한 순서(연패 집중):</strong> 통계적으로 승률 50퍼센트 동전 던지기에서도 100회 시행 중 6연패에서 7연패가 등장할 확률은 매우 높습니다. 10연패가 한 구간에 몰리면 계좌는 단숨에 두 자릿수 낙폭을 기록하고, 복구하는 데 필요한 수익률 부담도 기하급수적으로 커집니다.</li></ul>
+<p>이처럼 과거 백테스트에서 관측된 MDD는 해당 전략의 <strong>고유한 상한선(Worst Case)</strong>이 아니라, 무수히 많은 가능성 가운데 우연히 발생한 <strong>표본 1개</strong>에 불과합니다. 실전 자금관리는 표본 1개가 아니라 분포 전체를 보고 결정해야 합니다.</p>
+<hr />
+<h2 id="sec-3">2. 몬테카를로 시뮬레이션 핵심 기법 3가지 비교</h2>
+<p>백테스트 거래 내역(Trade Log)을 바탕으로 수천 개의 가상 미래 경로를 생성하는 방법은 크게 세 가지로 나뉩니다. 검증 목적과 보유 표본 수에 따라 적합한 기법을 선택해야 합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>시뮬레이션 기법</th><th>표본 추출 방식</th><th>측정 가능한 핵심 지표</th><th>주요 장점</th><th>주의할 한계</th></tr></thead><tbody><tr><td>단순 순서 셔플 (Trade Shuffling)</td><td>비복원 무작위 재배열</td><td>거래 순서 변화에 따른 MDD 분포, 최대 연속 손실 횟수</td><td>과거와 동일한 승·패 구성 유지, 구현이 가장 직관적임</td><td>최종 수익률과 승률의 표본 오차를 반영하지 못함</td></tr><tr><td>부트스트랩 리샘플링 (Bootstrap Resampling)</td><td>복원 무작위 추출 (중복 허용)</td><td>MDD 분포, 최종 수익률 신뢰구간, 파산 확률</td><td>실제 미래에서 승률이 일시 하락할 가능성까지 반영함</td><td>거래 간 자기상관(약세장 연패 군집)을 깨뜨릴 수 있음</td></tr><tr><td>블록 부트스트랩 (Block Bootstrap)</td><td>연속 K건 묶음 단위 복원 추출</td><td>장세 국면별 연속 손실 군집 리스크, 현실적 MDD</td><td>변동성 장세와 하락장의 연패 군집 현상을 보존함</td><td>블록 크기(K) 설정에 따라 결과가 달라질 수 있음</td></tr></tbody></table></div>
+<h3 id="sec-4">어떤 기법을 기본으로 써야 할까</h3>
+<p>실무에서는 <strong>부트스트랩 리샘플링</strong>을 기본 검증 도구로 삼고, 하락장 집중 구간을 보수적으로 점검할 때 <strong>블록 부트스트랩(예: 연속 5거래에서 10거래 묶음)</strong>을 병행하는 구성이 가장 균형 잡혀 있습니다. 단순 순서 셔플은 모든 시뮬레이션 경로가 똑같은 총 승수와 총 패수를 가지기 때문에, 향후 실전에서 표본 오차로 승률이 일시적으로 3퍼센트포인트에서 5퍼센트포인트 낮아지는 상황까지 검증하려면 복원 추출이 반드시 필요합니다.</p>
+<hr />
+<h2 id="sec-5">3. 실전 계산 예시: 승률 48퍼센트, 손익비 1.6 전략의 리스크 분포 측정</h2>
+<p>이론을 실제 숫자로 확인해 보겠습니다. 수수료와 거래세, 슬리피지를 모두 차감한 뒤 다음과 같은 성적표를 가진 스윙 또는 단기 모멘텀 전략이 있다고 가정합니다.</p>
+<ul><li><strong>검증 표본:</strong> 최근 2년간 총 200건의 독립 거래</li><li><strong>승률(Win Rate):</strong> 48.0퍼센트 (손실 확률 52.0퍼센트)</li><li><strong>평균 손익비(Payoff Ratio):</strong> 1.60 대 1 (수익 시 +1.6R, 손실 시 -1.0R)</li><li><strong>1회 거래당 기대값(Expectancy):</strong> <code>(0.48 <em> 1.6) - (0.52 </em> 1.0) = +0.248R</code></li></ul>
+<p>여기서 <strong>R(Risk Unit)</strong>은 1회 매매에서 손절선이 작동할 때 계좌 총자산 대비 감수하는 손실 비중을 뜻합니다. 예를 들어 계좌 자산이 1,000만 원이고 <code>1R = 1.0퍼센트</code>로 설정했다면, 손절 시 계좌 손실은 10만 원이고 익절 시 계좌 수익은 16만 원이 됩니다.</p>
+<h3 id="sec-6">이론적 최대 연속 손실 횟수 계산</h3>
+<p>시뮬레이션을 돌리기 전에 먼저 수학적 근사치로 이 전략에서 연패가 얼마나 길게 나올 수 있는지 가늠해 볼 수 있습니다. 거래 횟수 <code>N = 200</code>, 패배 확률 <code>q = 0.52</code>일 때, 기대되는 최장 연속 손실 횟수는 대략 <code>ln(N) / ln(1 / q)</code>로 근사됩니다.</p>
+<ul><li><code>ln(200) / ln(1 / 0.52) = 5.298 / 0.654 = 약 8.1회</code></li></ul>
+<p>즉, 승률 48퍼센트 전략으로 200번을 매매하면 <strong>평균적으로 7연패에서 8연패 구간은 반드시 한 번 이상 겪게 된다</strong>는 뜻입니다. 만약 과거 백테스트에서 운 좋게 최대 연속 손실이 5회, MDD가 -8퍼센트만 찍혔다고 해서 실전에서도 5연패 안에 끝날 것이라 믿으면, 첫 번째 8연패나 10연패가 찾아왔을 때 심리적으로 버틸 수 없게 됩니다.</p>
+<h3 id="sec-7">10,000회 시뮬레이션 결과 비교 (포지션 리스크 비중별)</h3>
+<p>동일한 전략(승률 48퍼센트, 손익비 1.6 대 1, 200거래 기준)을 파이썬 난수 시뮬레이션으로 10,000회 반복 실행했을 때, 1회 손실 허용 비중(<code>1R</code>)을 0.5퍼센트, 1.0퍼센트, 2.0퍼센트, 3.0퍼센트로 바꿀 경우 리스크 분포는 아래와 같이 극적으로 달라집니다.</p>
+<div class="table-wrap"><table><thead><tr><th>1회 리스크 비중(1R)</th><th>예상 MDD 중앙값(50%)</th><th>예상 MDD 상위 95%</th><th>예상 MDD 상위 99%</th><th>최종 수익률 중앙값(50%)</th><th>MDD 25% 이상 도달 확률</th></tr></thead><tbody><tr><td>0.5%</td><td>4.72%</td><td>8.19%</td><td>10.48%</td><td>+27.59%</td><td>0.00%</td></tr><tr><td>1.0%</td><td>9.27%</td><td>15.87%</td><td>20.08%</td><td>+61.38%</td><td>0.11%</td></tr><tr><td>2.0%</td><td>17.90%</td><td>29.77%</td><td>36.67%</td><td>+151.63%</td><td>13.68%</td></tr><tr><td>3.0%</td><td>26.08%</td><td>41.79%</td><td>50.34%</td><td>+279.27%</td><td>55.38%</td></tr></tbody></table></div>
+<p>위 결과에서 주목할 지점은 두 가지입니다.</p>
+<ol><li><strong>최대 연속 손실 횟수 분포는 비중과 무관하게 동일합니다.</strong> 위 4가지 비중 모두 10,000회 시뮬레이션에서 최대 연속 손실은 중앙값 7회, 상위 75퍼센트 8회, 상위 95퍼센트 11회, 상위 99퍼센트 13회로 나타납니다.</li><li><strong>MDD 25퍼센트 이상 구간 진입 확률이 비선형으로 폭증합니다.</strong> <code>1R</code>을 1.0퍼센트로 두면 200회 매매 중 -25퍼센트 이상 낙폭을 겪을 확률이 0.11퍼센트에 불과하지만, 비중을 두 배인 2.0퍼센트로 높이면 13.68퍼센트(약 7번 중 1번)로 뛰어오르고, 3.0퍼센트로 높이면 55.38퍼센트로 절반 이상의 확률로 계좌가 반토막에 가까운 충격(-41.79퍼센트에서 -50.34퍼센트)에 노출됩니다.</li></ol>
+<hr />
+<h2 id="sec-8">4. 파이썬 표준 라이브러리로 구현하는 부트스트랩 시뮬레이션</h2>
+<p>외부 통계 패키지가 없어도 파이썬 기본 <code>random</code> 모듈만으로 10,000회 몬테카를로 리샘플링을 손쉽게 구현할 수 있습니다. 아래 코드는 과거 백테스트에서 추출한 거래별 계좌 수익률 리스트(<code>trade_returns</code>)를 입력받아 백분위별 MDD, 최장 연패 횟수, 목표 한계 낙폭 도달 확률을 계산하는 범용 템플릿입니다.</p>
+<pre><code>import random
+
+
+def percentile(sorted_values: list[float], pct: float) -&gt; float:
+    if not sorted_values:
+        return 0.0
+    idx = min(len(sorted_values) - 1, int((pct / 100.0) * len(sorted_values)))
+    return sorted_values[idx]
+
+
+def run_monte_carlo(
+    trade_returns: list[float],
+    n_trades_per_path: int = 200,
+    n_simulations: int = 10000,
+    ruin_drawdown_limit: float = 0.25,
+    seed: int = 42,
+) -&gt; dict:
+    rng = random.Random(seed)
+    mdd_list = []
+    max_streak_list = []
+    final_return_list = []
+    ruin_count = 0
+
+    for _ in range(n_simulations):
+        equity = 1.0
+        peak = 1.0
+        worst_dd = 0.0
+        current_streak = 0
+        worst_streak = 0
+
+        sampled = rng.choices(trade_returns, k=n_trades_per_path)
+        for ret in sampled:
+            if ret &lt; 0:
+                current_streak += 1
+                if current_streak &gt; worst_streak:
+                    worst_streak = current_streak
+            else:
+                current_streak = 0
+
+            equity *= (1.0 + ret)
+            if equity &gt; peak:
+                peak = equity
+            dd = (peak - equity) / peak
+            if dd &gt; worst_dd:
+                worst_dd = dd
+
+        mdd_list.append(worst_dd * 100.0)
+        max_streak_list.append(worst_streak)
+        final_return_list.append((equity - 1.0) * 100.0)
+        if worst_dd &gt;= ruin_drawdown_limit:
+            ruin_count += 1
+
+    mdd_list.sort()
+    max_streak_list.sort()
+    final_return_list.sort()
+
+    return {
+        &quot;mdd_p50&quot;: round(percentile(mdd_list, 50), 2),
+        &quot;mdd_p95&quot;: round(percentile(mdd_list, 95), 2),
+        &quot;mdd_p99&quot;: round(percentile(mdd_list, 99), 2),
+        &quot;max_loss_streak_p95&quot;: percentile(max_streak_list, 95),
+        &quot;final_return_p50&quot;: round(percentile(final_return_list, 50), 2),
+        &quot;ruin_probability_pct&quot;: round((ruin_count / n_simulations) * 100.0, 2),
+    }</code></pre>
+<h3 id="sec-9">실전 자금관리와 중단 기준 세우기</h3>
+<p>실제 백테스트 결과에 위 코드를 적용했다면 다음 세 가지 기준으로 포지션 크기와 운용 룰을 확정하는 것이 안전합니다.</p>
+<ol><li><strong>상위 95퍼센트 MDD를 감당 가능한 심리적 한계선으로 맞춥니다.</strong> 개인 투자자가 계좌를 포기하지 않고 전략을 유지할 수 있는 최대 낙폭 한계를 -15퍼센트 또는 -20퍼센트로 잡았다면, 단일 백테스트의 MDD가 아니라 시뮬레이션의 <code>mdd_p95</code>가 그 한계선 아래에 들어오도록 <code>1R</code> 비중을 낮춰야 합니다.</li><li><strong>상위 99퍼센트 MDD와 연패 수를 전략 이상 경보선으로 사용합니다.</strong> 실전 매매 도중 7연패가 나왔을 때는 <code>max_loss_streak_p95</code> 이내의 정상적인 분산 범위이므로 규칙을 수정하지 않고 지켜봅니다. 반면 실전 연패 횟수나 낙폭이 시뮬레이션 상위 99퍼센트(<code>mdd_p99</code>)를 돌파했다면, 확률적으로 1퍼센트 미만의 극단적 사건이 벌어졌거나 시장 구조 변화로 전략의 기대값 자체가 무너졌을 가능성이 높으므로 즉시 비중을 절반으로 줄이고 원인을 점검해야 합니다.</li><li><strong>수익 대비 리스크 비율(기대 수익률 대 상위 95퍼센트 MDD)을 확인합니다.</strong> 200거래 기준 중앙값 기대 수익률이 +30퍼센트인데 <code>mdd_p95</code>가 35퍼센트에 달한다면, 보상 대비 감수하는 꼬리 위험이 지나치게 큽니다. 최소한 중앙값 수익률이 <code>mdd_p95</code>의 1.5배에서 2배 이상 확보되도록 종목 필터나 손익비를 개선하는 것이 바람직합니다.</li></ol>
+<hr />
+<h2 id="sec-10">5. 몬테카를로 검증 시 흔히 저지르는 4가지 실수</h2>
+<p>강력한 검증 도구인 만큼 입력 데이터와 가정이 잘못되면 왜곡된 안도감을 줄 수 있습니다. 시뮬레이션을 해석할 때 반드시 피해야 할 4가지 함정을 정리합니다.</p>
+<ol><li><strong>30건 미만의 빈약한 표본으로 1만 회 돌리는 착시:</strong> 과거 거래가 15건이나 20건밖에 되지 않는데 시뮬레이션을 10,000회 돌린다고 해서 통계적 신뢰도가 높아지지는 않습니다. 입력 표본 자체가 우연에 치우쳐 있으면 부트스트랩은 그 편향을 10,000번 복제할 뿐입니다. 최소 100건, 가급적 200건 이상의 거래 표본이 확보되었을 때 분포 해석이 의미를 가집니다.</li><li><strong>하락장 손실 군집성(자기상관) 무시:</strong> 주식 시장은 지수가 급락할 때 여러 종목에서 손절이 동시에 터지거나 며칠 연속으로 하락 추세가 이어지는 경향이 있습니다. 개별 거래를 하나씩 떼어내 완전히 독립적으로 섞으면 이런 공포 장세의 연속 손실이 완화되어 보입니다. 따라서 포트폴리오가 지수 방향성에 민감하다면 일별 또는 주별 수익률 단위로 묶어서 추출하는 블록 부트스트랩을 함께 확인해야 합니다.</li><li><strong>거래비용과 슬리피지가 빠진 낙관적 입력값 사용:</strong> 수수료, 증권거래세, 호가 공백에 따른 슬리피지를 반영하지 않은 백테스트 로그를 그대로 넣으면, 1건당 과대평가된 +0.2퍼센트의 착시가 200회 복리 과정에서 눈덩이처럼 불어나 파산 확률을 실제보다 훨씬 낮게 계산합니다. 반드시 비용 차감 후 순수익률 기준으로 리샘플링해야 합니다.</li><li><strong>기대값이 마이너스인 전략에 리스크만 줄여 투입하는 오류:</strong> 아무리 <code>1R</code> 비중을 0.2퍼센트로 낮추어 파산 확률을 0퍼센트에 가깝게 만들어도, 거래당 기대값이 0 이하인 전략은 시행 횟수가 늘수록 우하향으로 수렴합니다. 몬테카를로 시뮬레이션은 기대값이 양수인 전략의 <strong>자금관리와 생존 확률</strong>을 최적화하는 도구이지, 손실 전략을 수익 전략으로 바꿔주는 마법이 아닙니다.</li></ol>
+<hr />
+<h2 id="sec-11">자주 묻는 질문 (FAQ)</h2>
+<div class="faq-item"><div class="faq-q">Q. 몬테카를로 시뮬레이션은 최소 몇 회 이상 반복해야 통계적으로 안정적인 결과를 얻나요?</div><div class="faq-a">중앙값(50퍼센트)이나 평균을 볼 때는 1,000회로도 어느 정도 수렴하지만, 자금관리에 핵심이 되는 상위 95퍼센트와 99퍼센트 꼬리 구간(MDD_95, MDD_99)은 반복 횟수가 적으면 실행할 때마다 수치가 흔들립니다. 실무에서는 최소 5,000회에서 10,000회 이상 반복하는 것을 권장하며, 파이썬 표준 라이브러리 기준으로 200거래 10,000회 연산은 0.5초 내외로 완료되므로 10,000회를 기본값으로 두는 것이 좋습니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 단순 순서 셔플과 부트스트랩 복원 추출 중 실전 검증에서는 무엇을 더 신뢰해야 하나요?</div><div class="faq-a">실전 투자 전 리스크 점검에는 부트스트랩 복원 추출을 더 우선해야 합니다. 단순 순서 셔플은 과거 200건의 수익과 손실 개수를 그대로 고정한 채 순서만 바꾸므로 미래에 승률이 일시적으로 떨어지는 변동을 반영하지 못합니다. 반면 부트스트랩은 과거 데이터와 같은 확률 모형 안에서 표본 오차로 손실 거래가 더 많이 뽑히는 불운한 구간까지 포함하므로 보수적인 리스크 예산 설계에 훨씬 적합합니다.</div></div>
+<div class="faq-item"><div class="faq-q">Q. 실제 주식 시장에서는 하락장에서 손실이 연달아 몰리는데, 무작위 추출이 이런 장세 집중 현상을 놓치지 않나요?</div><div class="faq-a">맞습니다. 개별 거래 단위 무작위 추출은 각 거래가 서로 독립적이라고 가정하기 때문에, 약세장에서 손실이 며칠에서 몇 주간 군집을 이루는 자기상관(Autocorrelation) 특성을 과소평가할 수 있습니다. 이를 보완하려면 개별 거래가 아니라 연속된 5거래에서 10거래를 하나의 블록으로 묶어 추출하거나, 일간 포트폴리오 수익률 시계열을 주간 단위로 묶어 리샘플링하는 블록 부트스트랩(Block Bootstrap)을 병행해야 현실적인 최악 낙폭에 근접할 수 있습니다.</div></div>
+          <nav class="post-nav" aria-label="이전 글과 다음 글"><a class="post-nav-card prev" href="/posts/atr-volatility-stop-loss-position-sizing-guide/"><span class="post-nav-label">&larr; 이전 투자 규칙 백테스트</span><span class="post-nav-title">ATR(평균진폭) 기반 변동성 손절선과 손익비 설계 가이드: 고정 퍼센트 손절의 한계와 종목별 리스크 정규화 계산법</span></a><div class="post-nav-card next empty"><span class="post-nav-label">다음 투자 규칙 백테스트 &rarr;</span><span class="post-nav-title">최신 글입니다</span></div></nav>
+          <div class="ad-slot" data-slot="post-bottom"></div>
+          <div class="author-box"><div class="author-avatar">PQ</div><div class="author-info"><strong>PocketQuant (포켓퀀트)</strong><p>퇴근 후 AI와 파이썬으로 소액 자동화 매매 규칙을 검증하고 실전 복기 데이터를 투명하게 기록하는 1인 연구소입니다. <a href="/about/">연구소 소개 보기 &rarr;</a></p></div></div>
+          <div class="disclaimer-box"><strong>투자 유의 및 면책 고지:</strong> 본 글은 PocketQuant(포켓퀀트)의 개인 백테스트 및 자동화 실험 기록입니다. 과거 데이터 검증 결과는 미래 수익을 보장하지 않으며, 특정 금융투자상품의 매수·매도 권유가 아닙니다. 모든 투자 판단과 책임은 투자자 본인에게 있습니다.</div>
+          <section class="related-sec"><h3>함께 읽으면 좋은 글</h3><div class="related-grid"><a class="related-card" href="/posts/atr-volatility-stop-loss-position-sizing-guide/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">ATR(평균진폭) 기반 변동성 손절선과 손익비 설계 가이드: 고정 퍼센트 손절의 한계와 종목별 리스크 정규화 계산법</div><div class="rc-date">2026-12-30 · 약 4분</div></a><a class="related-card" href="/posts/position-sizing-kelly-criterion-fixed-fractional-guide/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">포지션 사이징과 켈리 공식 실전 가이드: 승률·손익비 기반 적정 투자 비중과 리스크 계산법</div><div class="rc-date">2026-12-29 · 약 4분</div></a><a class="related-card" href="/posts/vwap-indicator-complete-guide-vs-ma/"><div class="rc-cat">투자 규칙 백테스트</div><div class="rc-title">VWAP(거래량가중평균가) 완벽 가이드: 이동평균선과 차이점, 장중 수급 해석과 활용 기준</div><div class="rc-date">2026-12-28 · 약 1분</div></a></div></section>
+          <p style="margin-top:24px;"><a href="/">← 전체 글 목록으로 돌아가기</a></p>
+        </article>
+        
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/disclaimer/">투자 면책고지</a>
+        <a href="/contact/">문의하기</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div>© 2027 PocketQuant (포켓퀀트). All rights reserved. 본 사이트의 모든 콘텐츠는 개인 실험·데이터 기록이며 특정 종목의 매수·매도 권유가 아닙니다.</div>
+    </div>
+  </footer>
+</body>
+</html>
